@@ -183,7 +183,7 @@ def music():
     out = np.zeros(N)
     bpm = 128
     beat = 60 / bpm
-    NIGHT = 19.4
+    NIGHT = o2n(19.4)
     # day: I - vi - IV - V in C, chiptune
     prog = [(261.63, [0, 4, 7, 12]), (220.0, [0, 3, 7, 12]), (174.61, [0, 4, 7, 12]), (196.0, [0, 4, 7, 11])]
     melody = [12, 14, 16, 19, 16, 14, 12, 7, 9, 12, 14, 12, 9, 7, 5, 7]
@@ -227,14 +227,24 @@ def music():
         tb += period
         period = max(0.42, period * 0.96)
     # poll section: pulsing ticks
-    tk = 24.2
+    tk = o2n(24.2)
     while tk < DUR:
         place(out, sq(1760, tt(0.03), 0.5) * env(0.03, 0.001, 90) * 0.05, tk)
         tk += 0.25
     return out
 
+WARP = json.load(open('out/warp.json'))
+
+def o2n(t):
+    """scene time -> final time (inverse of the warp anchors)"""
+    A = WARP['anchors']
+    for (n0, o0), (n1, o1) in zip(A, A[1:]):
+        if t <= o1:
+            return n0 + (n1 - n0) * min(1, max(0, (t - o0) / (o1 - o0)))
+    return t
+
 def main():
-    cues = json.load(open('out/sfx.json'))
+    cues = [dict(c, t=o2n(c['t'])) for c in json.load(open('out/sfx.json'))]
     sfx = np.zeros(N)
     for c in cues:
         fn, g = SFX[c['type']]
@@ -243,17 +253,17 @@ def main():
         place(sfx, _cache[c['type']], c['t'], g * c.get('v', 1))
     # furnace crackle bed from ignite on
     cr = np.zeros(N)
-    for k in range(int((DUR - 15.1) * 18)):
-        tk = 15.1 + k / 18 + rng.uniform(0, 0.05)
+    for k in range(int((DUR - o2n(15.35)) * 18)):
+        tk = o2n(15.35) + k / 18 + rng.uniform(0, 0.05)
         place(cr, noise(0.02) * env(0.02, 0.001, 120) * rng.uniform(0.02, 0.08), tk)
     sfx += cr
 
     # narration
-    starts = [0.30, 2.80, 5.50, 7.70, 10.30, 14.10, 16.60, 19.50, 24.40, 27.90]
+    starts = WARP['starts']
     voice = np.zeros(N)
     for i, s in enumerate(starts, 1):
         v = read_wav(f'voice/t{i}.wav')
-        v = v / (np.abs(v).max() + 1e-9) * 0.9
+        v = v / (np.abs(v).max() + 1e-9) * 0.92
         place(voice, v, s)
     # light "radio" presence: slight saturation for punch
     voice = np.tanh(voice * 1.3) / np.tanh(1.3)
@@ -264,7 +274,8 @@ def main():
     win = int(0.15 * SR)
     venv = np.convolve(venv, np.ones(win) / win, mode='same')
     duck = 1 - 0.6 * np.clip(venv * 8, 0, 1)
-    mix = mus * duck * 0.9 + sfx * 0.55 + voice * 1.0
+    sfx_duck = 1 - 0.45 * np.clip(venv * 8, 0, 1)
+    mix = mus * duck * 0.9 + sfx * 0.55 * sfx_duck + voice * 1.05
     mix = np.tanh(mix * 1.1) * 0.92
     # fade edges
     f = int(0.02 * SR)

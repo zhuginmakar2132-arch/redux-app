@@ -423,24 +423,24 @@ function dust(t, t0, x, y, n, seed) {
 
 // ---------- timeline ----------
 const SUBS = [
-  [0.30, 1.55, 'Я открыл глаза...', []],
-  [1.55, 2.70, 'и я в Майнкрафте!', ['Майнкрафте!']],
-  [2.80, 4.62, 'До ночи десять минут.', ['десять', 'минут.']],
-  [4.62, 5.35, 'Ни дома, ни еды.', ['дома,', 'еды.']],
-  [5.50, 7.15, 'Бью дерево. Прямо кулаком.', ['кулаком.']],
-  [7.70, 8.75, 'Верстак, кирка.', ['Верстак,', 'кирка.']],
-  [8.75, 9.95, 'Я почти профи!', ['профи!']],
-  [10.30, 11.30, 'Строить дом долго.', []],
-  [11.30, 12.80, 'Вкапываюсь прямо в гору!', ['в', 'гору!']],
-  [14.10, 15.05, 'Из булыжника — печка.', ['печка.']],
-  [15.05, 16.30, 'Огонь есть!', ['Огонь']],
-  [16.60, 17.80, 'Факел, дверь...', ['Факел,', 'дверь...']],
-  [17.80, 19.20, 'а солнце уже садится.', ['садится.']],
-  [19.50, 21.50, 'И тут кто-то начинает ломиться в дверь!', ['ломиться']],
-  [24.40, 25.15, 'Что мне делать?', []],
-  [25.15, 26.40, 'Сидеть тихо до утра?', ['Сидеть', 'тихо']],
-  [26.40, 27.75, 'Или выйти и убить зомби?', ['убить', 'зомби?']],
-  [27.90, 30.00, 'Пиши в комментах: один или два!', ['один', 'два!']],
+  [0.30, 1.30, 'Я открыл глаза...', []],
+  [1.30, 2.55, 'и я в Майнкрафте!', ['Майнкрафте!']],
+  [2.80, 4.08, 'До ночи десять минут.', ['десять', 'минут.']],
+  [4.08, 5.30, 'Ни дома, ни еды.', ['дома,', 'еды.']],
+  [5.50, 7.30, 'Бью дерево. Прямо кулаком.', ['кулаком.']],
+  [7.70, 8.72, 'Верстак, кирка.', ['Верстак,', 'кирка.']],
+  [8.72, 10.05, 'Я почти профи!', ['профи!']],
+  [10.30, 11.62, 'Строить дом долго.', []],
+  [11.62, 13.30, 'Вкапываюсь прямо в гору!', ['в', 'гору!']],
+  [14.10, 15.36, 'Из булыжника — печка.', ['печка.']],
+  [15.36, 16.40, 'Огонь есть!', ['Огонь']],
+  [16.60, 17.55, 'Факел, дверь...', ['Факел,', 'дверь...']],
+  [17.55, 19.00, 'а солнце уже садится.', ['садится.']],
+  [19.50, 21.80, 'И тут кто-то начинает ломиться в дверь!', ['ломиться']],
+  [24.30, 25.41, 'Что мне делать?', []],
+  [25.41, 26.75, 'Сидеть тихо до утра?', ['Сидеть', 'тихо']],
+  [26.75, 28.10, 'Или выйти и убить зомби?', ['убить', 'зомби?']],
+  [28.15, 30.00, 'Пиши в комментах: один или два!', ['один', 'два!']],
 ];
 const SC = { A: 0, B: 5.3, C: 7.6, D: 10.2, E: 14.0, F: 16.4, G: 19.4, H: 24.2 };
 const TREE_HITS = [5.65, 5.95, 6.25, 6.55, 6.85];
@@ -471,18 +471,18 @@ const SFX = [];
   const add = (t, type, v = 1) => SFX.push({ t: +t.toFixed(3), type, v });
   add(0.0, 'whoosh'); add(0.55, 'land');
   add(1.6, 'sting');
-  add(3.0, 'clock'); add(4.62, 'boing'); add(4.95, 'boing');
+  add(3.0, 'clock'); add(4.1, 'boing'); add(4.5, 'boing');
   TREE_HITS.forEach(h => add(h, 'punch'));
   add(TREE_BREAK, 'break_wood'); add(TREE_BREAK + 0.45, 'pop');
   add(7.75, 'pop'); add(7.75, 'sparkle'); add(8.3, 'pop'); add(8.3, 'sparkle'); add(8.9, 'tada');
   DIG.forEach((d, i) => { add(d.t0 + 0.07, 'pick', 0.9); add(d.t1, 'break_stone', 0.8); });
   add(DIG[3 * COAL_CELL.c + 2].t1, 'sparkle');
-  add(14.15, 'whoosh_small'); add(14.75, 'place'); add(14.75, 'pop'); add(15.1, 'ignite');
+  add(14.15, 'whoosh_small'); add(14.75, 'place'); add(14.75, 'pop'); add(15.35, 'ignite');
   add(16.7, 'place'); add(16.7, 'ignite_small'); add(17.25, 'door');
   add(19.4, 'night');
   add(20.1, 'groan'); add(22.4, 'groan'); add(25.0, 'groan'); add(27.4, 'groan');
   BANGS.forEach((b, i) => add(b, 'bang', i < 8 ? 1 : 0.55));
-  add(24.25, 'ding'); add(25.15, 'select'); add(26.4, 'select'); add(27.9, 'ding');
+  add(24.25, 'ding'); add(25.41, 'select'); add(26.75, 'select'); add(28.15, 'ding');
   FLASHES.forEach(f => add(f, 'swish'));
 })();
 
@@ -574,7 +574,7 @@ function sceneA(t) {
     popWord(t, 3.05, 0.95, 'ДО НОЧИ', 540, 360, 96, '#ffe14d', 0.04);
   }
   // no house / no food
-  const hk = popScale(t, 4.62, 0.8), fk = popScale(t, 4.95, 0.5);
+  const hk = popScale(t, 4.1, 1.2), fk = popScale(t, 4.5, 0.8);
   if (hk > 0) { ctx.save(); ctx.translate(290, 700); ctx.scale(hk, hk); circle(0, 0, 120); fs('#fff', 7); drawHouse(0, 0, 150); drawCross(70, 70, 70, 1); ctx.restore(); }
   if (fk > 0) { ctx.save(); ctx.translate(790, 700); ctx.scale(fk, fk); circle(0, 0, 120); fs('#fff', 7); drawMeat(0, 0, 150); drawCross(70, 70, 70, 1); ctx.restore(); }
 }
@@ -835,7 +835,7 @@ function bangAmount(t) {
 }
 function sceneE(t) {
   const fk = seg(t, 14.75, 14.95);
-  interior(t, { day: 1, sunset: 0.05, door: 0, torch: 0, furnace: t >= 14.75 ? backOut(fk) : 0, fire: smooth(seg(t, 15.1, 15.35)), zombie: 0, dark: 0.12 });
+  interior(t, { day: 1, sunset: 0.05, door: 0, torch: 0, furnace: t >= 14.75 ? backOut(fk) : 0, fire: smooth(seg(t, 15.35, 15.6)), zombie: 0, dark: 0.12 });
   // cobble flying in from the badge
   for (let i = 0; i < 8; i++) {
     const k = seg(t, 14.15 + i * 0.05, 14.65 + i * 0.03);
@@ -844,11 +844,11 @@ function sceneE(t) {
     const y = lerp(150, IY - IS * 0.6, easeIn(k)) - Math.sin(k * Math.PI) * 120;
     ctx.save(); ctx.translate(x, y); ctx.rotate(k * 5 + i); drawBlock('cobble', -32, -32, 64, i); ctx.restore();
   }
-  burst(t, 15.1, DOORX + IS * 3.5, IY - IS * 0.4, 14, ['#ffd23f', '#ff7a1a', '#fff'], 77, 0.8, 18, 0.8);
-  const warm = t > 15.2;
+  burst(t, 15.35, DOORX + IS * 3.5, IY - IS * 0.4, 14, ['#ffd23f', '#ff7a1a', '#fff'], 77, 0.8, 18, 0.8);
+  const warm = t > 15.45;
   drawHero(DOORX + IS * 1.7, IY, 0.82, { t, expr: warm ? 'happy' : 'neutral', lookX: 1, armR: warm ? -1.3 + Math.sin(t * 6) * 0.1 : 0.2, armL: warm ? -0.9 : 0.2 });
   popWord(t, 14.75, 1.05, '+ПЕЧКА', 680, 640, 112, '#ffe14d', -0.05);
-  popWord(t, 15.15, 1.2, 'ОГОНЬ!', 540, 820, 140, '#ff7a1a', 0.06);
+  popWord(t, 15.4, 1.0, 'ОГОНЬ!', 540, 820, 140, '#ff7a1a', 0.06);
 }
 function sceneF(t) {
   const ss = smooth(seg(t, 17.3, 19.35));
@@ -911,12 +911,12 @@ function sceneH(t) {
       drawSword(540 + 390, y + 30, 150 * kk, 0.5);
     }
   };
-  const a1 = t >= 25.15 && t < 26.4 || t >= 27.9 && Math.floor(t * 2.5) % 2 === 0;
-  const a2 = t >= 26.4 && t < 27.75 || t >= 27.9 && Math.floor(t * 2.5) % 2 === 1;
+  const a1 = t >= 25.41 && t < 26.75 || t >= 28.15 && Math.floor(t * 2.5) % 2 === 0;
+  const a2 = t >= 26.75 && t < 28.1 || t >= 28.15 && Math.floor(t * 2.5) % 2 === 1;
   opt(1, 820, '#2b7bff', 'СИДЕТЬ ТИХО', 'ДО УТРА', 24.35, a1, 'shh');
   opt(2, 1140, '#ff2d3d', 'ВЫЙТИ И', 'УБИТЬ ЗОМБИ', 24.55, a2, 'sword');
   // footer
-  const fk = backOut(seg(t, 27.9, 28.2));
+  const fk = backOut(seg(t, 28.15, 28.45));
   if (fk > 0) {
     ctx.save(); ctx.translate(540, 1400); ctx.scale(fk, fk);
     rr(-400, -60, 800, 120, 60); fs('#5fe43c', 9);
@@ -1013,7 +1013,7 @@ function subtitle(t) {
 }
 
 // ---------- main ----------
-function renderAt(t) {
+function renderScene(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, W, H);
   // camera: punch-in at scene starts, slow push, shake on impacts
@@ -1025,7 +1025,7 @@ function renderAt(t) {
   shakeAt(0.55, 40); shakeAt(TREE_BREAK, 20);
   TREE_HITS.forEach(h => shakeAt(h, 10, 0.15));
   DIG.forEach(d => shakeAt(d.t1, 8, 0.12));
-  shakeAt(15.1, 18); shakeAt(17.3, 16); shakeAt(19.4, 24, 0.5);
+  shakeAt(15.35, 18); shakeAt(17.3, 16); shakeAt(19.4, 24, 0.5);
   BANGS.forEach((b, i) => shakeAt(b, i < 8 ? 46 : 18, 0.35));
   ctx.translate(540 + shx, 960 + shy); ctx.scale(zoom, zoom); ctx.translate(-540, -960);
 
@@ -1046,5 +1046,14 @@ function renderAt(t) {
   badge(t);
   subtitle(t);
 }
-window.renderAt = renderAt;
+// final timeline -> scene timeline (piecewise linear, anchors from the voiceover timing)
+function warpTime(T) {
+  const A = (typeof WARP !== 'undefined') ? WARP : [[0, 0], [30, 30]];
+  for (let i = 0; i < A.length - 1; i++) {
+    const [n0, o0] = A[i], [n1, o1] = A[i + 1];
+    if (T <= n1) return o0 + (o1 - o0) * clamp((T - n0) / (n1 - n0));
+  }
+  return T;
+}
+window.renderAt = T => renderScene(warpTime(T));
 window.SFX = SFX;
