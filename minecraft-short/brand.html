@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Кубик Судьбы — аватарка и шапка</title>
+<style>
+@font-face{font-family:'Rubik';font-weight:800;src:url(fonts/rubik-cyrillic-800-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;}
+@font-face{font-family:'Rubik';font-weight:800;src:url(fonts/rubik-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F;}
+@font-face{font-family:'Rubik';font-weight:900;src:url(fonts/rubik-cyrillic-900-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;}
+@font-face{font-family:'Rubik';font-weight:900;src:url(fonts/rubik-latin-900-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F;}
+@font-face{font-family:'PS2P';src:url(fonts/press-start-2p-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F;}
+@font-face{font-family:'PS2P';src:url(fonts/press-start-2p-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF;}
+html,body{margin:0;background:#222;}
+canvas{display:block;}
+</style>
+</head>
+<body>
+<canvas id="c" width="800" height="800"></canvas>
+<script src="scene.js"></script>
+<script>
+'use strict';
+// Die with a "?" face — the channel's symbol
+function drawDie(x, y, s, rot, mark = '?') {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  rr(-s / 2 + s * 0.08, -s / 2 + s * 0.1, s, s, s * 0.18); ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fill();
+  rr(-s / 2, -s / 2, s, s, s * 0.18); fs('#ffffff', s * 0.06);
+  rr(-s / 2 + s * 0.08, -s / 2 + s * 0.06, s * 0.84, s * 0.2, s * 0.1); ctx.fillStyle = 'rgba(255,255,255,0.0)'; ctx.fill();
+  ctx.fillStyle = '#dfe7ef'; ctx.fillRect(-s / 2 + s * 0.1, s * 0.3, s * 0.8, s * 0.1);
+  ctx.strokeStyle = OUT; ctx.lineWidth = s * 0.06; rr(-s / 2, -s / 2, s, s, s * 0.18); ctx.stroke();
+  ctx.font = `900 ${s * 0.72}px Rubik`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#ff2d3d'; ctx.fillText(mark, 0, s * 0.04);
+  ctx.restore();
+}
+
+function avatar() {
+  cv.width = 800; cv.height = 800;
+  const g = ctx.createRadialGradient(400, 380, 60, 400, 400, 560);
+  g.addColorStop(0, '#fff1a8'); g.addColorStop(1, '#ffb627');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 800, 800);
+  ctx.globalAlpha = 0.55; starBurst(400, 380, 900, 0.3, 20, 'rgba(255,255,255,0)', '#ffe066'); ctx.globalAlpha = 1;
+  // grass blocks along the bottom
+  for (let c = 0; c < 6; c++) drawBlock('grass', c * 140 - 20, 690, 140, c);
+  // hero bust
+  drawHero(400, 380 + 500 * 2.45, 2.45, { t: 0.37, expr: 'scared', lookX: 0.7, lookY: 0, sweat: true, armL: 0.25, armR: 0.25 });
+  drawDie(610, 575, 150, 0.18);
+}
+
+function banner() {
+  const BW = 2560, BH = 1440;
+  cv.width = BW; cv.height = BH;
+  // day -> night sky, left to right: "fate" can go either way
+  const g = ctx.createLinearGradient(0, 0, BW, 0);
+  g.addColorStop(0, '#36b8ff'); g.addColorStop(0.42, '#7fd0ff'); g.addColorStop(0.58, '#5a4aa8'); g.addColorStop(1, '#0b1033');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, BW, BH);
+  // stars on the night side
+  for (let i = 0; i < 90; i++) {
+    const x = BW * (0.58 + hash(i, 3) * 0.42), y = hash(i, 4) * 900;
+    ctx.fillStyle = `rgba(255,255,255,${0.4 + 0.6 * hash(i, 5)})`; ctx.fillRect(x, y, 7, 7);
+  }
+  // sun / moon at the strip edges
+  sun(300, 640, 90, 0.2);
+  rr(2170, 560, 150, 150, 20); fs('#f4f1d0', 8); ctx.fillStyle = '#d9d4ae'; ctx.fillRect(2205, 595, 38, 38); ctx.fillRect(2262, 650, 28, 28);
+  // clouds on the day side
+  cloud(250, 300, 1.4); cloud(900, 420, 1.0); cloud(560, 1000, 0.9);
+  // distant blocky hills
+  ctx.fillStyle = 'rgba(150,230,110,0.85)';
+  [3, 4, 2, 5, 3, 4, 6, 4, 3, 5, 2, 4, 3, 5, 4, 3, 2, 4, 5, 3, 4, 2].forEach((h, i) => ctx.fillRect(i * 120, 900 - h * 45, 122, h * 45 + 10));
+  // ground
+  const S = 120;
+  for (let c = 0; c < 22; c++) for (let r = 0; r < 5; r++) drawBlock(r === 0 ? 'grass' : r > 2 ? 'stone' : 'dirt', c * S, 900 + r * S, S, c * 3 + r);
+  ctx.fillStyle = 'rgba(10,14,50,0.0)';
+  { const ng = ctx.createLinearGradient(BW * 0.45, 0, BW, 0); ng.addColorStop(0, 'rgba(10,14,50,0)'); ng.addColorStop(1, 'rgba(10,14,50,0.55)'); ctx.fillStyle = ng; ctx.fillRect(0, 900, BW, 540); }
+  { const ng = ctx.createLinearGradient(BW * 0.45, 0, BW, 0); ng.addColorStop(0, 'rgba(10,14,50,0)'); ng.addColorStop(1, 'rgba(10,14,50,0.5)'); ctx.fillStyle = ng; ctx.fillRect(0, 560, BW, 340); }
+  // hero (left, inside the mobile safe area) and zombie Gena (right)
+  drawHero(640, 912, 0.6, { t: 0.37, expr: 'surprised', lookX: 1, armL: 0.2, armR: -2.6, itemR: 'pickaxe' });
+  drawZombie(1950, 912, 0.6, 0.5, 0.2);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(1965, 912 - 0.6 * 500, 150, 'rgba(255,40,40,0.35)'); ctx.restore();
+  // title: fit between the hero (x~760) and the zombie (x~1830)
+  let fsz = 130; ctx.font = `900 ${fsz}px Rubik`;
+  while (ctx.measureText('КУБИК СУДЬБЫ').width > 860) { fsz -= 2; ctx.font = `900 ${fsz}px Rubik`; }
+  const tw = ctx.measureText('КУБИК СУДЬБЫ').width;
+  const cx = 1335 + 45;
+  outlinedText('КУБИК СУДЬБЫ', cx, 640, fsz, '#ffe14d', { stroke: 28 });
+  drawDie(cx - tw / 2 - 80, 628, 108, -0.18);
+  // subtitle pill sized to its text
+  ctx.font = '900 40px Rubik';
+  const sub = 'ТЫ РЕШАЕШЬ, ЧТО БУДЕТ ДАЛЬШЕ';
+  const sw = ctx.measureText(sub).width + 90;
+  rr(1335 - sw / 2, 742, sw, 84, 42); fs('rgba(18,22,44,0.92)', 7, '#5fe43c');
+  outlinedText(sub, 1335, 786, 40, '#ffffff', { stroke: 10, shadow: false });
+  const badge = (x, n, col) => { rr(x - 40, 784 - 40, 80, 80, 20); fs(col, 7); outlinedText(n, x, 787, 56, '#ffffff', { stroke: 12, shadow: false }); };
+  badge(1335 - sw / 2 - 60, '1', '#2b7bff'); badge(1335 + sw / 2 + 60, '2', '#ff2d3d');
+  ctx.font = '400 24px PS2P'; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 8; ctx.strokeStyle = OUT; ctx.strokeText('НОВАЯ СЕРИЯ КАЖДЫЙ ДЕНЬ', 1335, 872);
+  ctx.fillText('НОВАЯ СЕРИЯ КАЖДЫЙ ДЕНЬ', 1335, 872);
+}
+
+window.drawBrand = which => (which === 'avatar' ? avatar() : banner());
+</script>
+</body>
+</html>
