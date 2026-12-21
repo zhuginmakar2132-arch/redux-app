@@ -21,6 +21,10 @@ if EP == 'day2':
            [26.4, 28.0], [29.2], [31.0], [32.0, 33.6], [34.6], [36.8], [39.0, 40.8], [42.2, 44.0], [46.4, 48.0], [50.0, 51.2, 52.6], [54.2]]
     SCENE_END, DUR = 57.4, None  # DUR: voice end + TAIL
     GAPS = {1: 0.3, 10: 0.3, 13: 0.3, 19: 0.3, 21: 0.35}
+if EP == 'day3':  # scenes are authored on the final timeline: identity warp
+    TEMPO, START, WARPVAR, WARPFILE = 1.05, 0.35, 'WARP3', 'day3_warp.js'
+    GAP, OLD, DUR = 0.25, None, None
+    GAPS = {1: 0.5, 4: 0.7, 5: 0.9, 6: 0.4, 8: 0.6, 9: 0.5, 10: 0.6, 11: 0.5, 12: 0.4}
 root = os.path.dirname(os.path.abspath(__file__))
 here = os.path.join(root, EP) if EP else root
 take = json.load(open(os.path.join(here, 'voice', 'take_words.json')))
@@ -34,12 +38,14 @@ for i, chunks in enumerate(take, 1):
                     '-af', f'atempo={TEMPO},acompressor=threshold=-18dB:ratio=3:attack=5:release=80:makeup=2,alimiter=limit=0.95',
                     '-ar', '44100', '-ac', '1', os.path.join(here, 'voice', f't{i}.wav')], check=True)
     starts.append(round(t, 3))
-    for (cs, _), old in zip(chunks, OLD[i - 1]):
-        anchors.append([round(t + (cs - s) / TEMPO, 3), old])
+    for k, (cs, _) in enumerate(chunks):
+        nt = round(t + (cs - s) / TEMPO, 3)
+        anchors.append([nt, OLD[i - 1][k] if OLD else nt])
     t += (e - s) / TEMPO
     t += GAPS.get(i, GAP)
 vend = t - GAPS.get(len(take), GAP)
 if DUR is None: DUR = round(vend + 1.2, 1)
+if OLD is None: SCENE_END = DUR
 anchors.append([DUR, SCENE_END])
 print('voice ends at', round(vend, 2), 'dur', DUR)
 json.dump({'anchors': anchors, 'starts': starts, 'dur': DUR}, open(os.path.join(here, 'out', 'warp.json'), 'w'), indent=1)

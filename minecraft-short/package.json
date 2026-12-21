@@ -1,0 +1,8 @@
+{
+  "name": "minecraft-short",
+  "private": true,
+  "description": "Renderer for the «Кубик Судьбы» shorts. Day 3 needs three.js; Playwright and Chromium come with the environment.",
+  "dependencies": {
+    "three": "0.187.0"
+  }
+}

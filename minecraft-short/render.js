@@ -17,7 +17,9 @@ const PREVDIR = EP ? path.join(__dirname, EP, 'preview') : path.join(__dirname, 
 
 async function openPage(browser) {
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+  page.on('pageerror', e => console.error('PAGE ERROR', e.message));
   await page.goto(url);
+  await page.waitForFunction(() => window.READY !== false, null, { timeout: 180000 });
   await page.evaluate(async () => {
     await Promise.all([
       document.fonts.load('900 60px Rubik', 'ЯZ'), document.fonts.load('800 60px Rubik', 'ЯZ'),
@@ -47,7 +49,7 @@ async function worker(browser, from, to, file) {
 
 (async () => {
   const mode = process.argv[2];
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ['--allow-file-access-from-files'] });  // day3 loads ES modules from file://
   fs.mkdirSync(OUTDIR, { recursive: true });
   if (mode === 'preview') {
     fs.mkdirSync(PREVDIR, { recursive: true });

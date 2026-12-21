@@ -234,10 +234,19 @@ function drawHero(x, y, sc, o = {}) {
   // shadow
   ellipse(0, 4, 120, 18); ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fill();
   // legs
-  rr(-58, -175, 54, 160, 14); fs('#2b3f9e', lw);
-  rr(4, -175, 54, 160, 14); fs('#2b3f9e', lw);
-  rr(-68, -30, 66, 32, 14); fs('#f4f4f4', lw);
-  rr(2, -30, 66, 32, 14); fs('#f4f4f4', lw);
+  if (o.legs) { // walk/run cycle: [left, right] hip angles
+    o.legs.forEach((ang, i) => {
+      ctx.save(); ctx.translate(i ? 31 : -31, -172); ctx.rotate(ang);
+      rr(-27, -3, 54, 160, 14); fs('#2b3f9e', lw);
+      rr(i ? -29 : -37, 125, 66, 32, 14); fs('#f4f4f4', lw);
+      ctx.restore();
+    });
+  } else {
+    rr(-58, -175, 54, 160, 14); fs('#2b3f9e', lw);
+    rr(4, -175, 54, 160, 14); fs('#2b3f9e', lw);
+    rr(-68, -30, 66, 32, 14); fs('#f4f4f4', lw);
+    rr(2, -30, 66, 32, 14); fs('#f4f4f4', lw);
+  }
   const by = o.bob || 0;
   ctx.translate(0, by);
   // arms (behind body edges)
@@ -251,6 +260,7 @@ function drawHero(x, y, sc, o = {}) {
     if (item === 'pickaxe') { ctx.save(); ctx.translate(0, 168); ctx.rotate(-side * 0.4 + Math.PI); drawPickaxe(0, 30, 170, 0); ctx.restore(); }
     if (item === 'sword') { ctx.save(); ctx.translate(0, 168); ctx.rotate(Math.PI - side * 0.25); drawSword(0, 24, 210, 0, '#e0a85c', '#c98d45'); ctx.restore(); }
     if (item === 'meat') { ctx.save(); ctx.translate(0, 178); ctx.rotate(-side * 0.3); drawMeat(0, 0, 120); ctx.restore(); }
+    if (item === 'ironsword') { ctx.save(); ctx.translate(0, 168); ctx.rotate(Math.PI - side * 0.25); drawSword(0, 24, 235, 0); ctx.restore(); }
     if (item === 'bone' && typeof drawBone === 'function') { ctx.save(); ctx.translate(0, 178); ctx.rotate(-side * 0.5); drawBone(0, 0, 120); ctx.restore(); }
     if (item === 'flower' && typeof drawPoppy === 'function') { ctx.save(); ctx.translate(0, 170); ctx.rotate(Math.PI - side * 0.2); drawPoppy(0, -40, 120); ctx.restore(); }
     if (item === 'torch') { ctx.save(); ctx.translate(0, 168); ctx.rotate(Math.PI - side * ang); drawTorch(0, -10, 110, t); ctx.restore(); }
