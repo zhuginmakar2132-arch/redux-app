@@ -1,13 +1,13 @@
-"""Day 2 soundtrack: day2/out/audio.wav from day2/out/sfx.json (scene time), day2/out/warp.json and day2/voice/t*.wav.
+"""Day 2 soundtrack (one-minute cut): day2/out/audio.wav from day2/out/sfx.json (scene time), day2/out/warp.json and day2/voice/t*.wav.
 Run from the minecraft-short folder. Reuses the synth helpers in audio.py."""
 import json, wave
 import numpy as np
 import audio as A
 from audio import SR, place, tt, env, lowpass, noise, sq, tri, sine_sweep, rng
 
-DUR = 33.0
-N = int(SR * DUR)
 W = json.load(open('day2/out/warp.json'))
+DUR = W['dur']
+N = int(SR * DUR)
 
 def o2n(t):
     an = W['anchors']
@@ -130,6 +130,76 @@ def s_sting_low():
     v = sum(sq(f, t, 0.5) for f in [110, 116.5, 164.8]) * 0.08 + sine_sweep(80, 35, d) * 0.6
     return np.tanh(v * 1.5) * env(d, 0.003, 2.5)
 
+def s_whine():
+    d = 0.55; t = tt(d)
+    f = 950 - 380 * t / d + 25 * np.sin(2 * np.pi * 7 * t)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / d) ** 1.5 * 0.35
+
+def s_bark():
+    out = np.zeros(int(0.25 * SR))
+    d = 0.13; t = tt(d)
+    f = 420 - 200 * t / d
+    v = sq(1, np.cumsum(f) / SR, 0.35) * 0.5 + lowpass(noise(d), 2500) * 0.6
+    place(out, np.tanh(lowpass(v, 1800) * 3) * env(d, 0.004, 14) * 0.7, 0)
+    return out
+
+def s_sniff():
+    out = np.zeros(int(0.5 * SR))
+    for k in range(3):
+        n = noise(0.07); n = n - lowpass(n, 3000)
+        place(out, n * np.sin(np.pi * tt(0.07) / 0.07) * 0.5, k * 0.13)
+    return out
+
+def s_hmm():
+    d = 0.75; t = tt(d)
+    f = 190 - 30 * t / d + 18 * (t > d * 0.45)
+    ph = np.cumsum(f) / SR
+    v = lowpass(sq(1, ph, 0.3), 900) * (0.7 + 0.3 * np.sin(2 * np.pi * 30 * t))
+    return np.tanh(v * 2) * np.sin(np.pi * t / d) ** 0.5 * 0.5
+
+def s_laugh():
+    out = np.zeros(int(1.0 * SR))
+    for k, f in enumerate([300, 280, 290, 260]):
+        d = 0.13; t = tt(d)
+        v = lowpass(sq(f, t, 0.3), 1400) + lowpass(noise(d), 2000) * 0.3
+        place(out, np.tanh(v * 2) * np.sin(np.pi * t / d) * 0.45, k * 0.19)
+    return out
+
+def s_clink():
+    d = 0.6; t = tt(d)
+    return sum(np.sin(2 * np.pi * f * t) * a * np.exp(-t * k) for f, a, k in [(2200, 0.3, 9), (3310, 0.2, 12), (5120, 0.12, 16)]) * np.minimum(1, t / 0.001)
+
+def s_thud():
+    d = 0.4; t = tt(d)
+    return np.tanh((sine_sweep(95, 32, d, 0.5) * env(d, 0.002, 9) + lowpass(noise(d), 400) * env(d, 0.001, 20) * 0.8) * 2.2) * 0.9
+
+def s_bell():
+    d = 2.2; t = tt(d)
+    return sum(np.sin(2 * np.pi * 392 * r * t) * a * np.exp(-t * k) for r, a, k in [(1, 0.35, 1.6), (2.0, 0.2, 2.4), (2.4, 0.15, 3), (3.0, 0.1, 4), (4.2, 0.07, 6)]) * np.minimum(1, t / 0.003)
+
+def s_kid():
+    out = np.zeros(int(0.9 * SR))
+    for k, f in enumerate([520, 560, 480]):
+        d = 0.18; t = tt(d)
+        v = lowpass(sq(f, t, 0.3), 2000)
+        place(out, np.tanh(v * 2) * np.sin(np.pi * t / d) * 0.35, k * 0.22)
+    return out
+
+def s_twang():
+    d = 0.5; t = tt(d)
+    return (np.sin(2 * np.pi * 170 * t) * 0.5 + np.sin(2 * np.pi * 340 * t) * 0.2) * np.exp(-t * 9)
+
+def s_press():
+    out = np.zeros(int(0.4 * SR))
+    place(out, A.s_punch() * 0.8, 0)
+    place(out, A.s_pop() * 0.8, 0.02)
+    return out
+
+def s_bellring():
+    out = np.zeros(int(1.0 * SR))
+    place(out, A.s_ding(), 0); place(out, A.s_ding() * 0.8, 0.16)
+    return out
+
 SFX = {
     'bang': (A.s_bang, 0.9), 'fanfare': (s_fanfare, 0.9), 'confetti': (s_confetti, 0.8), 'unsheathe': (s_unsheathe, 0.9),
     'door_break': (s_door_break, 1.0), 'swoosh': (s_swoosh, 0.9), 'hit': (s_hit, 1.0), 'groan_short': (s_groan_short, 0.8),
@@ -137,7 +207,30 @@ SFX = {
     'run': (s_run, 0.8), 'groan': (A.s_groan, 0.8), 'tada': (A.s_tada, 0.9), 'growl': (s_growl, 1.0), 'moo': (s_moo, 1.0),
     'fall': (s_fall, 1.0), 'sizzle': (s_sizzle, 0.9), 'eat': (s_eat, 1.0), 'heal': (s_heal, 0.9), 'hiss': (s_hiss, 1.0),
     'sting_low': (s_sting_low, 1.0), 'ding': (A.s_ding, 0.8), 'select': (A.s_select, 0.9), 'swish': (A.s_swish, 0.6),
+    'sparkle': (A.s_sparkle, 0.8), 'pick': (A.s_pick, 0.9), 'boing': (A.s_boing, 0.8), 'pop': (A.s_pop, 0.9), 'whoosh': (A.s_whoosh, 0.7),
+    'whine': (s_whine, 0.9), 'bark': (s_bark, 1.0), 'sniff': (s_sniff, 0.8), 'hmm': (s_hmm, 1.0), 'door_slam': (A.s_bang, 1.0),
+    'laugh': (s_laugh, 0.9), 'clink': (s_clink, 0.8), 'thud': (s_thud, 1.1), 'bell': (s_bell, 1.0), 'kid': (s_kid, 0.9), 'twang': (s_twang, 1.0),
+    'press': (s_press, 1.0), 'bellring': (s_bellring, 0.9),
 }
+
+def happy(out, a, b, vol=1.0, bpm=128):
+    beat = 60 / bpm
+    prog = [(261.63, [0, 4, 7, 12]), (220.0, [0, 3, 7, 12]), (174.61, [0, 4, 7, 12]), (196.0, [0, 4, 7, 11])]
+    mel = [12, 14, 16, 19, 16, 14, 12, 7, 9, 12, 14, 12, 9, 7, 5, 7]
+    b_ = 0
+    while a + b_ * beat < b - 0.05:
+        t0 = a + b_ * beat
+        root, iv = prog[(b_ // 4) % 4]
+        place(out, sq(root / 2, tt(beat * 0.9), 0.5) * env(beat * 0.9, 0.003, 5) * 0.09 * vol, t0)
+        for k in range(4):
+            fq = root * 2 ** (iv[(k + b_) % 4] / 12) * 2
+            place(out, sq(fq, tt(beat / 4 * 0.85), 0.25) * env(beat / 4 * 0.85, 0.002, 18) * 0.04 * vol, t0 + k * beat / 4)
+        for k in range(2):
+            fq = 261.63 * 2 ** (mel[(b_ * 2 + k) % 16] / 12)
+            place(out, tri(fq, tt(beat / 2 * 0.8)) * env(beat / 2 * 0.8, 0.004, 6) * 0.065 * vol, t0 + k * beat / 2)
+        if b_ % 2 == 0: place(out, sine_sweep(150, 45, 0.18, 0.5) * env(0.18, 0.001, 18) * 0.3 * vol, t0)
+        else: place(out, lowpass(noise(0.15), 3000) * env(0.15, 0.001, 22) * 0.16 * vol, t0)
+        b_ += 1
 
 def music():
     out = np.zeros(N)
@@ -155,38 +248,30 @@ def music():
         if b % 2: place(out, lowpass(noise(0.14), 3500) * env(0.14, 0.001, 22) * 0.22, t0)
         place(out, noise(0.03) * env(0.03, 0.001, 90) * 0.07, t0 + beat / 2)
         b += 1
-    # 2) happy day theme from sunrise to the creeper (C major, 128 bpm)
-    day0, day1 = o2n(9.6), o2n(20.2)
-    beat = 60 / 128
-    prog = [(261.63, [0, 4, 7, 12]), (220.0, [0, 3, 7, 12]), (174.61, [0, 4, 7, 12]), (196.0, [0, 4, 7, 11])]
-    mel = [12, 14, 16, 19, 16, 14, 12, 7, 9, 12, 14, 12, 9, 7, 5, 7]
-    b = 0
-    while day0 + b * beat < day1 - 0.05:
-        t0 = day0 + b * beat
-        root, iv = prog[(b // 4) % 4]
-        place(out, sq(root / 2, tt(beat * 0.9), 0.5) * env(beat * 0.9, 0.003, 5) * 0.09, t0)
-        for k in range(4):
-            fq = root * 2 ** (iv[(k + b) % 4] / 12) * 2
-            place(out, sq(fq, tt(beat / 4 * 0.85), 0.25) * env(beat / 4 * 0.85, 0.002, 18) * 0.04, t0 + k * beat / 4)
-        for k in range(2):
-            fq = 261.63 * 2 ** (mel[(b * 2 + k) % 16] / 12)
-            place(out, tri(fq, tt(beat / 2 * 0.8)) * env(beat / 2 * 0.8, 0.004, 6) * 0.065, t0 + k * beat / 2)
-        if b % 2 == 0: place(out, sine_sweep(150, 45, 0.18, 0.5) * env(0.18, 0.001, 18) * 0.3, t0)
-        else: place(out, lowpass(noise(0.15), 3000) * env(0.15, 0.001, 22) * 0.16, t0)
-        b += 1
-    # 3) creeper: silence + heartbeat, then poll pulse
-    tb, period = o2n(20.9), 0.6
-    while tb < DUR - 0.2:
+    # 2) day theme from sunrise to the forest
+    happy(out, o2n(9.6), o2n(22.4))
+    # 3) forest: soft pad while the wolf whines
+    p0, p1 = o2n(22.4), o2n(24.6)
+    t = np.arange(int((p1 - p0) * SR)) / SR
+    pad = sum(np.sin(2 * np.pi * f * t) for f in [220, 261.6, 329.6]) * 0.05 * np.minimum(1, t / 0.4) * np.minimum(1, (p1 - p0 - t) / 0.4)
+    place(out, pad, p0)
+    # 4) friends and the village: day theme again, a bit brighter
+    happy(out, o2n(24.6), o2n(42.2), 1.0, 136)
+    # 5) night: heartbeat and low drone until the poll
+    tb, period = o2n(43.9), 0.62
+    while tb < o2n(54.2) - 0.2:
         for off, g in ((0, 0.5), (0.16, 0.32)):
             place(out, sine_sweep(90, 40, 0.2, 0.5) * env(0.2, 0.002, 16) * g, tb + off)
-        tb += period; period = max(0.45, period * 0.97)
-    p0 = o2n(22.8)
-    t = np.arange(int((DUR - p0) * SR)) / SR
-    drone = (np.sin(2 * np.pi * 73.4 * t) * 0.09 + np.sin(2 * np.pi * 110 * t) * 0.045) * np.minimum(1, t / 0.8)
-    place(out, drone, p0)
-    tk = p0
-    while tk < DUR:
+        tb += period; period = max(0.42, period * 0.985)
+    n0 = o2n(42.2); n1 = o2n(54.2)
+    t = np.arange(int((n1 - n0) * SR)) / SR
+    drone = (np.sin(2 * np.pi * 73.4 * t) * 0.08 + np.sin(2 * np.pi * 110 * t) * 0.04 + np.sin(2 * np.pi * 77.8 * t) * 0.03) * np.minimum(1, t / 1.0) * np.minimum(1, (n1 - n0 - t) / 0.2)
+    place(out, drone, n0)
+    tk = o2n(50.0)
+    while tk < n1:
         place(out, sq(1760, tt(0.03), 0.5) * env(0.03, 0.001, 90) * 0.05, tk); tk += 0.25
+    # 6) subscribe: quick happy outro
+    happy(out, n1, DUR, 1.1, 150)
     return out
 
 def main():

@@ -8,7 +8,9 @@ const path = require('path');
 const fs = require('fs');
 
 const EP = process.env.EP || '';  // e.g. EP=day2 renders day2.html into day2/out
-const FPS = 30, DUR = EP === 'day2' ? 33 : 30, FRAMES = FPS * DUR;
+// an episode's length comes from its warp.json (written by timeline.py), else 30 s
+const DUR = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, EP, 'out', 'warp.json'))).dur || 30; } catch (e) { return 30; } })();
+const FPS = 30, FRAMES = Math.round(FPS * DUR);
 const url = 'file://' + path.join(__dirname, EP ? EP + '.html' : 'index.html') + '?render';
 const OUTDIR = EP ? path.join(__dirname, EP, 'out') : path.join(__dirname, 'out');
 const PREVDIR = EP ? path.join(__dirname, EP, 'preview') : path.join(__dirname, 'preview');
