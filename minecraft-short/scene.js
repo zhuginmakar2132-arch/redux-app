@@ -181,11 +181,11 @@ function drawTorch(x, y, s, t = 0, lit = 1) {
   }
   ctx.restore();
 }
-function drawSword(x, y, s, rot = 0) {
+function drawSword(x, y, s, rot = 0, blade = '#dfe7ef', edge = '#a9b6c4') {
   ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s / 100, s / 100);
   ctx.beginPath(); ctx.moveTo(-12, -20); ctx.lineTo(-12, -100); ctx.lineTo(0, -120); ctx.lineTo(12, -100); ctx.lineTo(12, -20); ctx.closePath();
-  fs('#dfe7ef', 5);
-  ctx.fillStyle = '#a9b6c4'; ctx.fillRect(0, -100, 8, 78);
+  fs(blade, 5);
+  ctx.fillStyle = edge; ctx.fillRect(0, -100, 8, 78);
   rr(-34, -24, 68, 16, 5); fs('#7a4b22', 5);
   rr(-8, -10, 16, 42, 5); fs('#5b3a1c', 5);
   ctx.restore();
@@ -226,7 +226,9 @@ function drawItemIcon(name, x, y, s, t) {
 function drawHero(x, y, sc, o = {}) {
   const t = o.t || 0;
   ctx.save();
+  if (o.filter) ctx.filter = o.filter;
   ctx.translate(x + (o.shake ? (hash(Math.floor(t * 40), 7) - 0.5) * o.shake : 0), y);
+  ctx.rotate(o.rot || 0);
   ctx.scale(sc * (o.sqx || 1), sc * (o.sqy || 1));
   const lw = 7;
   // shadow
@@ -247,6 +249,8 @@ function drawHero(x, y, sc, o = {}) {
     rr(-27, 120, 54, 18, 6); ctx.fillStyle = '#e8650d'; ctx.fill();
     circle(0, 168, 32); fs('#ffcf9e', lw);
     if (item === 'pickaxe') { ctx.save(); ctx.translate(0, 168); ctx.rotate(-side * 0.4 + Math.PI); drawPickaxe(0, 30, 170, 0); ctx.restore(); }
+    if (item === 'sword') { ctx.save(); ctx.translate(0, 168); ctx.rotate(Math.PI - side * 0.25); drawSword(0, 24, 210, 0, '#e0a85c', '#c98d45'); ctx.restore(); }
+    if (item === 'meat') { ctx.save(); ctx.translate(0, 178); ctx.rotate(-side * 0.3); drawMeat(0, 0, 120); ctx.restore(); }
     if (item === 'torch') { ctx.save(); ctx.translate(0, 168); ctx.rotate(Math.PI - side * ang); drawTorch(0, -10, 110, t); ctx.restore(); }
     ctx.restore();
   };
@@ -320,8 +324,8 @@ function face(expr, lx, ly, t, blink) {
   else { ctx.beginPath(); ctx.moveTo(-26, -42); ctx.quadraticCurveTo(0, -28, 26, -42); ctx.stroke(); }
 }
 // zombie: front-facing, facing right towards the door; armHit 0..1 swings right arm
-function drawZombie(x, y, sc, t, hit) {
-  ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+function drawZombie(x, y, sc, t, hit, filter) {
+  ctx.save(); if (filter) ctx.filter = filter; ctx.translate(x, y); ctx.scale(sc, sc);
   const lw = 7;
   ellipse(0, 4, 120, 18); ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fill();
   rr(-58, -175, 54, 160, 10); fs('#5b4632', lw);
