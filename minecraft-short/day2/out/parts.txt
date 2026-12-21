@@ -1,4 +1,0 @@
-file '/home/user/redux-app/minecraft-short/day2/out/part0.mp4'
-file '/home/user/redux-app/minecraft-short/day2/out/part1.mp4'
-file '/home/user/redux-app/minecraft-short/day2/out/part2.mp4'
-file '/home/user/redux-app/minecraft-short/day2/out/part3.mp4'
