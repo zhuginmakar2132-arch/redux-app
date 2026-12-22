@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Шортс: День 5</title>
+<style>
+@font-face{font-family:'Rubik';font-weight:800;src:url(fonts/rubik-cyrillic-800-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;}
+@font-face{font-family:'Rubik';font-weight:800;src:url(fonts/rubik-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F;}
+@font-face{font-family:'Rubik';font-weight:900;src:url(fonts/rubik-cyrillic-900-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;}
+@font-face{font-family:'Rubik';font-weight:900;src:url(fonts/rubik-latin-900-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F;}
+@font-face{font-family:'PS2P';src:url(fonts/press-start-2p-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F;}
+@font-face{font-family:'PS2P';src:url(fonts/press-start-2p-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF;}
+html,body{margin:0;background:#000;}
+canvas{display:block;width:1080px;height:1920px;}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="day5_warp.js"></script>
+<script src="scene.js"></script>
+<script src="day2.js"></script>
+<script src="day5.js"></script>
+<script>window.READY = false;</script>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module" src="day5_scenes.js"></script>
+<script>
+// Preview mode: plays in real time when opened directly (no ?render)
+if(!location.search.includes('render')){
+  document.fonts.ready.then(()=>{
+    const t0=performance.now();
+    (function loop(){ if (window.READY === false) return requestAnimationFrame(loop); renderAt(((performance.now()-t0)/1000)%DUR5); requestAnimationFrame(loop); })();
+  });
+}
+</script>
+</body>
+</html>
