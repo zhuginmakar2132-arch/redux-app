@@ -39,9 +39,9 @@ const S5 = {
 const EV5 = {
   stretch: 0.9, card0: L[1] + 0.1, card1: E[1] + 0.9,
   cast: L[2] + (E[2] - L[2]) * 0.7, land: L[2] + (E[2] - L[2]) * 0.7 + 0.75, bite: L[3] - 0.35, catch: L[3] + (E[3] - L[3]) * 0.33,
-  swipe: L[4] + (E[4] - L[4]) * 0.45, gotit: L[4] + (E[4] - L[4]) * 0.68, point: L[5] + 0.2, boat0: S5.D2 + 0.1, boat1: S5.E - 0.3,
-  plant: L[7] + 0.5, grow0: L[7] + (E[7] - L[7]) * 0.55, grow1: S5.G + 0.6, flowers0: S5.G + 0.1, flowers1: E[8] - 0.2, lamps0: L[8] + (E[8] - L[8]) * 0.4,
-  rain0: S5.H + 0.1, rainbow0: L[10] - 0.1, give: L[11] + (E[11] - L[11]) * 0.62, poll0: S5.L + 0.1,
+  swipe: L[4] + (E[4] - L[4]) * 0.45, gotit: L[4] + 3.66, point: L[5] + 0.2, boat0: S5.D2 + 0.1, boat1: S5.E - 0.3,
+  plant: L[7] + 0.5, grow0: L[7] + (E[7] - L[7]) * 0.55, grow1: S5.G + 0.6, flowers0: S5.G + 0.1, flowers1: E[8] - 0.2, lamps0: L[8] + 0.8,
+  rain0: S5.H + 0.1, rainbow0: L[10] - 0.1, give: L[11] + 1.7, poll0: S5.L + 0.1,
 };
 const YES5 = [L[13] + (E[13] - L[13]) * 0.22, L[13] + (E[13] - L[13]) * 0.58], NO5 = [L[13] + (E[13] - L[13]) * 0.6, E[13]];
 const CUTS5 = [S5.A2, S5.B, S5.B2, S5.C, S5.D, S5.D2, S5.E, S5.E2, S5.F, S5.G, S5.H, S5.I, S5.J, S5.K, S5.L];
