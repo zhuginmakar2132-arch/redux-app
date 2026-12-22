@@ -34,8 +34,8 @@ async function frameJpeg(page, t) {
   return Buffer.from(b64, 'base64');
 }
 
-async function worker(browser, from, to, file) {
-  const page = await openPage(browser);
+async function worker(browser, from, to, file, page) {
+  page = page || await openPage(browser);
   const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-i', '-',
     '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', file]);
   for (let f = from; f < to; f++) {
@@ -63,6 +63,19 @@ async function worker(browser, from, to, file) {
     const page = await openPage(browser);
     const sfx = await page.evaluate(() => window.SFX);
     fs.writeFileSync(path.join(OUTDIR, 'sfx.json'), JSON.stringify(sfx, null, 1));
+  } else if (mode === 'segments') {
+    // resumable: node render.js segments from:to ... -> OUTDIR/seg/s_<frame>.mp4 in 60-frame chunks, existing chunks are skipped
+    const SEG = path.join(OUTDIR, 'seg'); fs.mkdirSync(SEG, { recursive: true });
+    await Promise.all(process.argv.slice(3).map(async r => {
+      const [a, b] = r.split(':').map(Number); let page = null;
+      for (let f = a; f < b; f += 60) {
+        const file = path.join(SEG, `s_${String(f).padStart(5, '0')}.mp4`);
+        if (fs.existsSync(file)) continue;
+        page = page || await openPage(browser);
+        await worker(browser, f, Math.min(b, f + 60), file + '.tmp.mp4', page);
+        fs.renameSync(file + '.tmp.mp4', file);
+      }
+    }));
   } else if (mode === 'video') {
     const N = 4, per = Math.ceil(FRAMES / N), parts = [];
     const jobs = [];
