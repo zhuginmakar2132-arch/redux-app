@@ -25,6 +25,10 @@ if EP == 'day3':  # scenes are authored on the final timeline: identity warp
     TEMPO, START, WARPVAR, WARPFILE = 1.05, 0.35, 'WARP3', 'day3_warp.js'
     GAP, OLD, DUR = 0.25, None, None
     GAPS = {1: 0.5, 4: 0.7, 5: 0.9, 6: 0.4, 8: 0.6, 9: 0.5, 10: 0.6, 11: 0.5, 12: 0.4}
+if EP == 'day4':  # calm episode: natural pace, long breaths for the build montages
+    TEMPO, START, WARPVAR, WARPFILE = 1.0, 0.4, 'WARP4', 'day4_warp.js'
+    GAP, OLD, DUR = 0.4, None, None
+    GAPS = {1: 0.8, 2: 2.5, 3: 1.0, 4: 1.2, 5: 3.5, 6: 3.5, 7: 2.5, 8: 3.0, 9: 3.0, 10: 4.0, 11: 1.5, 12: 0.3}
 root = os.path.dirname(os.path.abspath(__file__))
 here = os.path.join(root, EP) if EP else root
 take = json.load(open(os.path.join(here, 'voice', 'take_words.json')))
@@ -44,7 +48,7 @@ for i, chunks in enumerate(take, 1):
     t += (e - s) / TEMPO
     t += GAPS.get(i, GAP)
 vend = t - GAPS.get(len(take), GAP)
-if DUR is None: DUR = round(vend + 1.2, 1)
+if DUR is None: DUR = round(vend + (1.6 if EP == 'day4' else 1.2), 1)
 if OLD is None: SCENE_END = DUR
 anchors.append([DUR, SCENE_END])
 print('voice ends at', round(vend, 2), 'dur', DUR)

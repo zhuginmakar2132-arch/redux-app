@@ -10,7 +10,7 @@ const fs = require('fs');
 const EP = process.env.EP || '';  // e.g. EP=day2 renders day2.html into day2/out
 // an episode's length comes from its warp.json (written by timeline.py), else 30 s
 const DUR = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, EP, 'out', 'warp.json'))).dur || 30; } catch (e) { return 30; } })();
-const FPS = 30, FRAMES = Math.round(FPS * DUR);
+const FPS = +(process.env.FPS || 30), FRAMES = Math.round(FPS * DUR);  // day4 renders at 60 fps
 const url = 'file://' + path.join(__dirname, EP ? EP + '.html' : 'index.html') + '?render';
 const OUTDIR = EP ? path.join(__dirname, EP, 'out') : path.join(__dirname, 'out');
 const PREVDIR = EP ? path.join(__dirname, EP, 'preview') : path.join(__dirname, 'preview');
@@ -41,7 +41,7 @@ async function worker(browser, from, to, file) {
   for (let f = from; f < to; f++) {
     const buf = await frameJpeg(page, f / FPS);
     if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
-    if (f % 60 === 0) console.log(`frame ${f}/${FRAMES}`);
+    if (f % 120 === 0) console.log(`frame ${f}/${FRAMES}`);
   }
   ff.stdin.end();
   await new Promise(r => ff.on('close', r));
