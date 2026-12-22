@@ -1,0 +1,16 @@
+# Copy to /etc/systemd/system/reduxbot.service, set the paths, then:
+#   systemctl daemon-reload && systemctl enable --now reduxbot
+[Unit]
+Description=Majestic RP redux bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/reduxbot/bot
+ExecStart=/opt/reduxbot/bot/.venv/bin/python -m reduxbot
+Restart=always
+RestartSec=5
+User=reduxbot
+
+[Install]
+WantedBy=multi-user.target
