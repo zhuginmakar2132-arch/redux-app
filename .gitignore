@@ -11,3 +11,7 @@ minecraft-short/day4/out/
 minecraft-short/day4/preview/
 minecraft-short/day5/out/
 minecraft-short/day5/preview/
+yascher/node_modules
+yascher/*/out/
+yascher/*/preview/
+__pycache__/

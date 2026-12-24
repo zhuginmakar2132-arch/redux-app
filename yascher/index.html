@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Гетто ящер</title>
+<style>
+@font-face{font-family:'Rubik';font-weight:800;src:url(fonts/rubik-cyrillic-800-normal.woff2);unicode-range:U+0301,U+0400-045F,U+2116;}
+@font-face{font-family:'Rubik';font-weight:800;src:url(fonts/rubik-latin-800-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F;}
+@font-face{font-family:'Rubik';font-weight:900;src:url(fonts/rubik-cyrillic-900-normal.woff2);unicode-range:U+0301,U+0400-045F,U+2116;}
+@font-face{font-family:'Rubik';font-weight:900;src:url(fonts/rubik-latin-900-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F;}
+html,body{margin:0;background:#000}canvas{display:block;width:1080px;height:1920px}
+</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script>
+window.READY = false;
+const ep = new URLSearchParams(location.search).get('ep') || 'ep1';
+document.write(`<script src="${ep}/time.js"><\/script><script type="module" src="${ep}/scenes.js"><\/script>`);
+</script></body></html>

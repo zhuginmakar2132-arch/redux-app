@@ -1,0 +1,6 @@
+{
+  "name": "yascher",
+  "private": true,
+  "description": "Renderer for the «Гетто ящер» shorts.",
+  "dependencies": { "three": "0.187.0" }
+}
