@@ -338,3 +338,17 @@ window.renderAt = t => {
   subs(t);
 };
 window.READY = true;
+
+// ---------- channel art: renderBrand('avatar' | 'banner') draws one still into the canvas ----------
+window.renderBrand = kind => {
+  const av = kind === 'avatar', w = av ? 1080 : 2560, h = av ? 1080 : 1440; cv.width = w; cv.height = h; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h;
+  HIDE.forEach(o => o.g.visible = false); SHAKE = 0; ctx.setTransform(1, 0, 0, 1, 0, 0); mood('sunset'); hemi.color.set('#ffe9dc'); hemi.intensity = 4.2;
+  if (av) {
+    focus(0, -30); pose(petr, 1, { x: 0, z: -30, ry: -.16, face: 'scared', aR: [-2.7, .5, -.3], aL: [-2.7, .5, -.3], hz: .07 });
+    cops.forEach((c, i) => { drive(c, i ? 2.4 : -2.4, -35.5, i ? -.25 : .25, 0, 1); flash(c, i ? .05 : .3); }); cam(0, 1.85, -27.2, 0, 1.68, -30, 38, 0); composer.render(); ctx.drawImage(GL, 0, 0);
+  } else {
+    const z = -30; focus(0, z); drive(muscle, 0, z, Math.PI + .5, 0, 1); rideCrew(1, 0, z, Math.PI + .5, 0);
+    cops.forEach((c, i) => { drive(c, i ? 4.6 : -3.9, z + 6 + i * 1.5, Math.PI + .3, 0, 1); flash(c, i ? .05 : .3); }); cam(-1.2, 2.2, z - 10, -.2, 2.0, z, 36, 0); composer.render(); ctx.drawImage(GL, 0, 0);
+    ctx.save(); ctx.translate(w / 2, 655); ctx.rotate(-.015); txt('СУДЬБА ПЕТРА', 0, 0, 150, '#ffd23c', 18); ctx.restore(); // phones show only the central 1546x423 area (y 508-931)
+  }
+};
