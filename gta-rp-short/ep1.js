@@ -214,7 +214,7 @@ function burst(list, t, t0, x, y, z, sp, seed, vz = 0, life = 1.3) { const d = t
 function puff(t, x, z, dz, k = 1) { smoke.forEach((g, i) => { const n = i / smoke.length, ph = (t * 1.6 + n) % 1; g.visible = true; g.position.set(x + (i % 2 ? .85 : -.85) + (rnd(i) - .5) * ph, .25 + ph * 1.1, z + dz * (1.6 + ph * 4)); g.scale.setScalar((.2 + ph * .9) * k); g.children[0].material.opacity = .3 * (1 - ph); }); }
 
 // ---------- timeline ----------
-const T = { hit: at(0, .56), s2: L[1].a - .2, s3: L[2].a - .15, s4: L[3].a - .2, trash: at(3, .44), light: at(3, .6), stand: at(3, .88), s5: L[4].a - .3, wipe: at(4, .55), s6: L[5].a - .1, s7: L[6].a - .4, s8: L[7].a - .35, one: at(7, .26), two: at(7, .5), s9: L[8].a - .15 };
+const T = { hit: at(0, .56), s2: L[1].a - .2, s3: L[2].a - .15, s4: L[3].a - .2, trash: at(3, .44), light: at(3, .6), stand: at(3, .88), s5: L[4].a - .3, wipe: at(4, .55), s7: L[5].a - .4, ad: L[6].a - .3, s8: L[8].a - .5, one: at(8, .26), two: at(8, .5), s9: L[9].a - .15 };
 const HITS = [[T.trash, 3.2], [T.light, -3.6], [T.stand, 3.0]], V = 17;
 const carZ = t => -30 - (t - T.s4) * V;
 const kx = [[T.s4 - 1, 0], [T.trash, 3.2], [T.light, -3.6], [T.stand, 3.0], [T.stand + 1, 0], [99, 0]];
@@ -223,7 +223,7 @@ const weave = t => carX(t) + (t > T.stand + .8 ? Math.sin(t * 1.9) * .7 * prog(t
 window.CUES = [
   { t: 0, k: 'engine_far', d: T.hit }, { t: T.hit - .5, k: 'screech' }, { t: T.hit, k: 'crash' }, { t: T.hit + .05, k: 'boing' }, { t: T.hit + 1.0, k: 'thud' }, { t: T.s2 + .1, k: 'birdies' }, { t: at(1, .55), k: 'sparkle' },
   { t: T.s3, k: 'whoosh' }, { t: T.s3 + .35, k: 'stamp' }, { t: T.s4, k: 'engine', d: T.s7 - T.s4 }, { t: T.s4, k: 'screech' }, { t: T.trash, k: 'crash' }, { t: T.trash + .15, k: 'coin' }, { t: T.light, k: 'crash' }, { t: T.light + .15, k: 'coin' }, { t: T.stand, k: 'crash' }, { t: T.stand + .05, k: 'splat' }, { t: T.stand + .15, k: 'coin' },
-  { t: T.s5, k: 'whoosh' }, { t: T.wipe, k: 'sparkle' }, { t: T.s6, k: 'whoosh' }, { t: T.s6 + .4, k: 'pop' }, { t: T.s6 + 1.1, k: 'pop' }, { t: T.s7, k: 'siren', d: T.s8 - T.s7 + 1.0 }, { t: T.s7, k: 'engine', d: T.s8 - T.s7 }, { t: T.s8 - .35, k: 'screech' }, { t: T.one, k: 'stamp' }, { t: T.two, k: 'stamp' }, { t: at(8, .42), k: 'pop' }, { t: at(8, .62), k: 'pop' }, { t: T.s9 + .1, k: 'whoosh' },
+  { t: T.s5, k: 'whoosh' }, { t: T.wipe, k: 'sparkle' }, { t: T.s7, k: 'siren', d: T.ad - T.s7 }, { t: T.s7, k: 'engine', d: T.ad - T.s7 }, { t: T.ad, k: 'scratch' }, { t: T.ad + .55, k: 'whoosh' }, { t: T.ad + .9, k: 'pop' }, { t: at(7, .1), k: 'pop' }, { t: at(7, .4), k: 'pop' }, { t: at(7, .72), k: 'stamp' }, { t: T.s8 - .15, k: 'whoosh' }, { t: T.s8, k: 'siren', d: 2.2 }, { t: T.s8, k: 'screech' }, { t: T.one, k: 'stamp' }, { t: T.two, k: 'stamp' }, { t: at(9, .42), k: 'pop' }, { t: at(9, .62), k: 'pop' }, { t: T.s9 + .1, k: 'whoosh' },
 ];
 
 // ---------- 3D scenes ----------
@@ -263,15 +263,16 @@ function scene3D(t) {
     if (t < T.light - .32) cam(x * .75 - .9, 3.0, z + 7.6, x * .85, 1.2, z - 4, 52, t); // chase
     else if (t < T.stand - .55) cam(x + 2.6, 1.6, z - 9.5, x - .1, 1.75, z - .5, 46, t, -.05); // in front, looking back
     else cam(x * .6 + 1.2, 1.9, z + 6.6, x * .8, 1.3, z - 4, 54, t, .04);
-  } else if (t < T.s6) { // 5. through the windscreen; at «редукс» the grey world becomes beautiful
+  } else if (t < T.s7) { // 5. through the windscreen; at «редукс» the grey world becomes beautiful
     const k = smooth(prog(t, T.wipe, T.wipe + .55)), z = carZ(t), x = weave(t); const go = m => { mood(m); focus(x, z); drive(muscle, x, z, Math.PI, -z, t); rideCrew(t, x, z, Math.PI, 0, { hy: t > T.wipe ? 0 : wob(t, 4, .3), aL: t > T.wipe ? [-2.5, .25, -.3] : [-1.25, .1, -.2] }, { face: t > T.wipe + .45 ? 'normal' : 'scared' }); SHAKE = .03; cam(x + .15, 2.15, z - 5.5, x, 1.3, z + .5, 38, t); render3D(); };
-    go('dull'); blit(); if (k > 0) { go('sunset'); blit(0, Math.ceil(W * k)); wipeLine(W * k, k); } return true;
-  } else if (t < T.s7) { // 6. before / after, the bot card
-    const z = carZ(t), x = weave(t), k = .5 + Math.sin((t - T.s6) * 1.7 + .2) * .22; const go = m => { mood(m); focus(x, z - 4); drive(muscle, x, z, Math.PI, -z, t); rideCrew(t, x, z, Math.PI, 0, {}, { aR: [-1.2, .1, -.3], aL: [-1.2, .1, -.3] }); SHAKE = .02; cam(x * .6 + .6, 2.5, z + 7.6, x * .8 - .2, 2.3, z - 8, 52, t); render3D(); };
-    go('dull'); blit(); go('sunset'); blit(0, Math.ceil(W * k)); wipeLine(W * k, .5); label('С РЕДУКСОМ', W * k / 2, 640, '#ff4f8b', W * k - 30); label('БЕЗ', W * (1 + k) / 2, 640, '#6d7479', W * (1 - k) - 30); return true;
-  } else if (t < T.s8) { // 7. the police
+    go('dull'); blit(); if (k > 0) { go('sunset'); blit(0, Math.ceil(W * k)); wipeLine(W * k, k); } if (t > T.wipe + .5) pop(540, 400, prog(t, T.wipe + .5, T.wipe + .7), () => { rr(-230, -58, 460, 92, 30, '#ff4f8b', '#fff', 7); txt('С РЕДУКСОМ', 0, 10, 60, '#fff', 0); }, -.03); return true;
+  } else if (t < T.ad + .55) { // 7. the police; the frame freezes when the ad cuts in
+    const fz = t; t = Math.min(t, T.ad);
     mood('sunset'); const z = carZ(t), x = weave(t); focus(x, z + 3); drive(muscle, x, z, Math.PI, -z, t); rideCrew(t, x, z, Math.PI, 0, { face: 'scared', hy: wob(t, 5, .5) }, { hy: .55 + wob(t, 12, .1) });
-    cops.forEach((c, i) => { const cx = (i ? 2.7 : -2.6) + wob(t + i, 3, .4), cz = z + lerp(16, 6.2 + i * 2.2, smooth(prog(t, T.s7, T.s7 + 1))); drive(c, cx, cz, Math.PI, -cz, t); flash(c, t); }); SHAKE = .06; cam(x + .3, 2.7, z - 6.4, x, 1.25, z + 3.2, 46, t, wob(t, 2, .03));
+    cops.forEach((c, i) => { const cx = (i ? 2.7 : -2.6) + wob(t + i, 3, .4), cz = z + lerp(16, 6.2 + i * 2.2, smooth(prog(t, T.s7, T.s7 + 1))); drive(c, cx, cz, Math.PI, -cz, t); flash(c, t); }); SHAKE = .06; cam(x + .3, 2.7, z - 6.4, x, 1.25, z + 3.2, 46 - 9 * smooth(prog(t, T.ad - .5, T.ad)), t, wob(t, 2, .03)); render3D(); const z2 = 1 + .12 * out3(prog(fz, T.ad, T.ad + .5)); if (fz > T.ad) ctx.filter = 'grayscale(1) brightness(.75)'; ctx.drawImage(GL, W / 2 - W * z2 / 2, H * .5 - H * z2 / 2, W * z2, H * z2); ctx.filter = 'none'; return true;
+  } else if (t < T.s8) { // the ad: Petr presents the bot
+    mood('day'); focus(0, 0); const pt = t > L[6].b; pose(petr, t, { x: 0, z: 0, ry: .25, face: 'happy', hy: .15, hz: wob(t, 5, .06), y: Math.abs(Math.sin(t * 7)) * .03, aL: [-1.5 + wob(t, 7, .1), .25, -.1], aR: pt ? [-.4, .3, -1.6] : [-2.6, .4 + wob(t, 13, .3), -.3] });
+    cam(.78, 1.35, 6.3, .78, 1.05, 0, 42, t);
   } else { // 8-9. stopped: run or stay?
     mood('sunset'); const z = carZ(T.s8) - 4 * (1 - Math.exp(-(t - T.s8) * 3)), d = t - T.s8; focus(0, z); drive(muscle, 0, z, Math.PI, -z, t, { pitch: .07 * Math.exp(-d * 3) }); const q = t > T.s9, s1 = t > T.one && t < T.two;
     rideCrew(t, 0, z, Math.PI, 0, { face: q ? 'grin' : 'scared', hy: s1 ? 0 : -.5, aR: q ? [-1.25, -.25, -.2] : [-1.0, .7, -1.2], aL: q ? [-2.6, .2 + wob(t, 9, .2), -.3] : [-1.0, .7, -1.2] }, { hy: s1 ? .5 : 0, aR: [-2.0, -.3, -1.9], aL: [-2.0, -.3, -1.9], face: 'scared' });
@@ -287,8 +288,7 @@ function rr(x, y, w, h, r, fill, stroke, lw = 6) { ctx.beginPath(); ctx.roundRec
 function txt(s, x, y, size, col = '#fff', o = 10, al = 'center', w = 900) { F(size, w); ctx.textAlign = al; ctx.textBaseline = 'alphabetic'; if (o) { ctx.lineJoin = 'round'; ctx.strokeStyle = '#11131c'; ctx.lineWidth = o * 2; ctx.strokeText(s, x, y); } ctx.fillStyle = col; ctx.fillText(s, x, y); }
 const pop = (x, y, k, fn, rot = 0) => { if (k <= 0) return; ctx.save(); ctx.translate(x, y); ctx.scale(back(k), back(k)); ctx.rotate(rot); fn(); ctx.restore(); };
 function wipeLine(x, k) { if (k <= .001 || k >= .999) return; ctx.fillStyle = '#fff'; ctx.shadowColor = '#fff'; ctx.shadowBlur = 40; ctx.fillRect(x - 5, 0, 10, H); ctx.shadowBlur = 0; }
-function label(s, x, y, col, max) { let z = 46; F(z); while (ctx.measureText(s).width > max - 40 && z > 24) F(--z); const w = ctx.measureText(s).width + 50; rr(x - w / 2, y - 48, w, 72, 24, col); txt(s, x, y + 4, z, '#fff', 0); }
-const HOT = /сбили|Пётр|ноль|машина|больницы|мусорку|светофор|хот-догами|Тормозов|редукс|боте|профиле|полиция|Один|Два|бежать|остаться|один|два|комменты|ты/i;
+const HOT = /сбили|Пётр|ноль|машина|стоп|бота|каталог|настройки|ПК|больницы|мусорку|светофор|хот-догами|Тормозов|редукс|боте|профиле|полиция|Один|Два|бежать|остаться|один|два|комменты|ты/i;
 const CHUNKS = L.map(l => { const words = l.text.split(' '), out = []; let cur = []; const len = () => cur.join(' ').length; for (const w of words) { if (cur.length && (len() + w.length > 19 || /[.!?:]$/.test(cur[cur.length - 1]))) { out.push(cur); cur = []; } cur.push(w); } out.push(cur); const tot = l.text.length; let n = 0; return out.map(c => { const r = { w: c.map(w => { const q = { w, a: lerp(l.a, l.b, n / tot) }; n += w.length + 1; return q; }) }; r.a = r.w[0].a; r.b = lerp(l.a, l.b, Math.min(1, n / tot)); return r; }); });
 function subs(t) {
   let c; CHUNKS.forEach((q, i) => q.forEach((r, j) => { const end = j < q.length - 1 ? r.b : r.b + .25; if (t >= r.a - .03 && t < end) c = r; })); if (!c) return;
@@ -309,6 +309,22 @@ function choice(t) {
   if (t > T.one && t < T.s9 + 9) pop(540, 1140, prog(t, T.two + .3, T.two + .5), () => { ctx.beginPath(); ctx.arc(0, 0, 50, 0, 7); ctx.fillStyle = '#11131c'; ctx.fill(); txt('или', 0, 12, 38, '#fff', 0); });
   if (q) pop(540, 1580, prog(t, T.s9 + .1, T.s9 + .35), () => { rr(-400, -56, 800, 112, 56, '#fff'); const c = Math.floor((t - T.s9) / .55) % 4, s = ['1', '1', '2', '2'][c]; txt('Твой комментарий:', -350, 17, 46, '#7b8190', 0, 'left', 800); txt(s, 175, 24, 68, '#11131c', 0, 'left'); if (Math.floor(t * 4) % 2) { ctx.fillStyle = '#2f7bff'; ctx.fillRect(228, -32, 6, 64); } ctx.beginPath(); ctx.arc(342, 0, 44, 0, 7); ctx.fillStyle = '#2f7bff'; ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(324, -22); ctx.lineTo(368, 0); ctx.lineTo(324, 22); ctx.lineTo(332, 0); ctx.fill(); });
 }
+function advert(t) {
+  const d = t - T.ad, end = T.s8 - T.ad;
+  if (d < .55) { pop(540, 760, d / .16, () => { rr(-330, -150, 660, 250, 50, '#ff3d5a', '#fff', 12); txt('СТОП!', 0, 32, 190, '#fff', 0); }, -.05); return; }
+  // honest label and a countdown, so viewers know the story comes back
+  rr(60, 150, 290, 76, 38, 'rgba(14,16,26,.85)'); txt('РЕКЛАМА', 205, 205, 44, '#ffd23c', 0);
+  rr(380, 150, 640, 76, 38, 'rgba(14,16,26,.85)'); txt('погоня через ' + Math.max(1, Math.ceil(end - d)), 700, 205, 44, '#fff', 0); rr(60, 246, 960, 14, 7, 'rgba(255,255,255,.3)'); rr(60, 246, 960 * prog(d, .55, end), 14, 7, '#ffd23c');
+  const k = out3(prog(d, .55, .95)), hi = t < L[7].a ? -1 : t < at(7, .34) ? 0 : t < at(7, .66) ? 2 : -1;
+  ctx.save(); ctx.translate(720 + (1 - k) * 700, 820 + Math.sin(t * 2) * 6); ctx.rotate(.03 + (1 - k) * .3); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 50; rr(-305, -500, 610, 1010, 66, '#11131c'); ctx.shadowBlur = 0;
+  ctx.save(); ctx.beginPath(); ctx.roundRect(-285, -480, 570, 970, 50); ctx.clip(); ctx.fillStyle = '#b9d7ea'; ctx.fillRect(-285, -480, 570, 970); ctx.fillStyle = '#fff'; ctx.fillRect(-285, -480, 570, 130);
+  ctx.beginPath(); ctx.arc(-215, -413, 42, 0, 7); ctx.fillStyle = '#ff4f8b'; ctx.fill(); txt('Р', -215, -396, 50, '#fff', 0); txt('Бот с редуксами', -155, -415, 40, '#11131c', 0, 'left'); txt('бот', -155, -374, 30, '#7b8190', 0, 'left', 800);
+  pop(0, -185, prog(d, .9, 1.1), () => { rr(-262, -130, 524, 262, 28, '#fff'); ['🎮 Редуксы Majestic RP', 'Скачай из каталога,', 'собери свой и подбери', 'настройки под свой ПК'].forEach((s, i) => txt(s, -236, -72 + i * 54, i ? 36 : 38, '#11131c', 0, 'left', i ? 800 : 900)); });
+  ['📦 Каталог редуксов', '🛠 Собрать свой 🔒', '🎯 Настройки под ПК 🔒', '💎 Премиум · 100 ⭐'].forEach((s, i) => pop(0, 20 + i * 112, prog(d, 1.05 + i * .1, 1.25 + i * .1), () => { const on = hi === i; if (on) ctx.scale(1.05, 1.05); rr(-262, -48, 524, 96, 24, on ? '#ffd23c' : '#4d8fc0', on ? '#11131c' : null, 6); txt(s, 0, 14, 40, on ? '#11131c' : '#fff', 0); }));
+  if (hi >= 0) { const y = 48 + hi * 112 + Math.abs(Math.sin(t * 7)) * 12; ctx.font = '90px "Noto Color Emoji",sans-serif'; ctx.textAlign = 'center'; ctx.fillText('👆', 190, y + 70); }
+  ctx.restore(); ctx.restore();
+  pop(540, 1600, prog(t, at(7, .7), at(7, .7) + .2), () => { const p = 1 + Math.sin(t * 10) * .035; ctx.scale(p, p); rr(-390, -62, 780, 124, 62, '#ffd23c', '#11131c', 10); txt('ССЫЛКА В ПРОФИЛЕ', 0, 23, 66, '#11131c', 0); });
+}
 window.renderAt = t => {
   t = clamp(t, 0, DUR - .001); ctx.setTransform(1, 0, 0, 1, 0, 0); scene3D(t);
   const g = ctx.createLinearGradient(0, 0, 0, 360); g.addColorStop(0, 'rgba(5,8,20,.45)'); g.addColorStop(1, 'rgba(5,8,20,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, 360);
@@ -316,9 +332,8 @@ window.renderAt = t => {
   if (t < T.s2) { const s = Math.min(10, 8 + (t / T.hit) * 2); pop(540, 400, 1, () => { rr(-190, -78, 380, 130, 40, '#ffd23c', '#11131c', 10); txt('0:' + s.toFixed(0).padStart(2, '0'), 0, 22, 100, '#11131c', 0); }, -.03); if (fl > 0) pop(540, 640, fl / .18, () => txt('БАМ!', 0, 0, 190, '#ff4b5c', 18), -.12); }
   if (t >= T.s2 && t < at(1, .5)) { pop(540, 390, prog(t, T.s2 + .15, T.s2 + .4) * (1 - prog(t, at(1, .5) - .12, at(1, .5))), () => { txt('ПЁТР', 0, 0, 150, '#fff', 16); txt('в городе 10 секунд', 0, 72, 54, '#ffd23c', 9); }, -.02); }
   if (t >= T.s3 && t < T.s4) pop(540, 400, prog(t, T.s3 + .25, T.s3 + .5), () => { rr(-440, -110, 880, 200, 36, '#d81f4a', '#fff', 9); txt('ТИП №1', 0, -34, 56, '#ffd23c', 0); txt('ГОНЩИК БЕЗ ТОРМОЗОВ', 0, 44, 62, '#fff', 0); }, -.025);
-  if (t >= T.s6 && t < T.s7) { pop(540, 1190, prog(t, T.s6 + .3, T.s6 + .55), () => { ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 40; rr(-430, -130, 860, 250, 48, '#fff'); ctx.shadowBlur = 0; const g2 = ctx.createLinearGradient(-390, -90, -230, 80); g2.addColorStop(0, '#41b9ff'); g2.addColorStop(1, '#1d7fe0'); ctx.beginPath(); ctx.arc(-305, -5, 88, 0, 7); ctx.fillStyle = g2; ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-358, -6); ctx.lineTo(-252, -50); ctx.lineTo(-270, 48); ctx.lineTo(-306, 22); ctx.lineTo(-326, 42); ctx.lineTo(-328, 8); ctx.fill(); txt('СОБЕРИ СВОЙ РЕДУКС', -190, -28, 48, '#11131c', 0, 'left'); txt('в Telegram-боте', -190, 28, 46, '#1d7fe0', 0, 'left'); });
-    pop(540, 1290, prog(t, T.s6 + 1.0, T.s6 + 1.25), () => { const p = 1 + Math.sin(t * 9) * .03; ctx.scale(p, p); rr(-310, -50, 620, 100, 50, '#ffd23c', '#11131c', 8); txt('ССЫЛКА В ПРОФИЛЕ', 0, 19, 52, '#11131c', 0); }); }
-  if (t >= T.s8) choice(t); if (t >= T.s2) hud(t); if (t >= T.s8 && t < T.one) pop(540, 420, prog(t, T.s8 + .2, T.s8 + .4), () => txt('ЧТО ДЕЛАТЬ?', 0, 0, 120, '#ffd23c', 15), .02);
+  if (t >= T.ad && t < T.s8) advert(t);
+  if (t >= T.s8) choice(t); if (t >= T.s2 && (t < T.ad || t >= T.s8)) hud(t); if (t >= T.s8 && t < T.one) pop(540, 420, prog(t, T.s8 + .2, T.s8 + .4), () => txt('ЧТО ДЕЛАТЬ?', 0, 0, 120, '#ffd23c', 15), .02);
   if (t >= T.s9) pop(540, 400, prog(t, T.s9 + .1, T.s9 + .35), () => { txt('РЕШАЕШЬ ТЫ', 0, -20, 112, '#ffd23c', 15); txt('от этого зависит серия 2', 0, 46, 50, '#fff', 9); }, -.02);
   subs(t);
 };

@@ -35,7 +35,8 @@ def stamp(d=.3): t = tt(d); return sw(210, 60, d) * np.exp(-t * 15) + flt(nz(d),
 def popp(d=.12): t = tt(d); return sw(380, 950, d) * np.exp(-t * 22) * .6
 def splat(d=.35): t = tt(d); return flt(nz(d), 200, 1600) * np.exp(-t * 14) * (.6 + .4 * np.sin(t * 190))
 def siren(d): t = tt(d); x = np.sin(2 * np.pi * np.cumsum(820 + 330 * np.sin(2 * np.pi * 1.6 * t)) / SR); return flt(np.tanh(x * 2), 400, 3200) * np.minimum(1, t / .6) * np.minimum(1, (d - t) / .8) * .24
-FX = dict(engine_far=lambda d: engine(d, True), engine=engine, siren=siren, screech=screech, crash=crash, boing=boing, thud=thud, birdies=birdies, sparkle=sparkle, coin=coin, whoosh=whoosh, stamp=stamp, pop=popp, splat=splat)
+def scratch(d=.5): t = tt(d); return flt(nz(d), 500, 4000) * (.5 + .5 * np.sin(2 * np.pi * np.cumsum(26 - 34 * t) / SR)) * np.exp(-t * 4) * 1.1
+FX = dict(scratch=scratch, engine_far=lambda d: engine(d, True), engine=engine, siren=siren, screech=screech, crash=crash, boing=boing, thud=thud, birdies=birdies, sparkle=sparkle, coin=coin, whoosh=whoosh, stamp=stamp, pop=popp, splat=splat)
 cue = {}; [cue.setdefault(c['k'], []).append(c['t']) for c in J['cues']]
 sfx = np.zeros(N)
 for c in J['cues']:
@@ -47,11 +48,12 @@ def snare(): t = tt(.2); return flt(nz(.2), 900, 7000) * np.exp(-t * 20) * .8 + 
 def hat(): t = tt(.05); return flt(nz(.05), 7000) * np.exp(-t * 90) * .4
 def bass(m, d): t = tt(d); p = m2f(m) * t; return flt((p % 1 - .5) + .5 * np.sin(2 * np.pi * p), None, 520) * np.exp(-t * 4) * np.minimum(1, (d - t) / .02) * .9
 def pluck(m, d=.35): t = tt(d); return flt(np.sign(np.sin(2 * np.pi * m2f(m) * t)) * .3, None, 2600) * np.exp(-t * 11)
-mus = np.zeros(N); st = 60 / 116 / 4; hit = cue['crash'][0]; stop = cue['stamp'][1] - 1.1 if len(cue['stamp']) > 1 else DUR
+mus = np.zeros(N); st = 60 / 116 / 4; hit = cue['crash'][0]; ad = cue['scratch'][0]; stop = cue['stamp'][2] - 1.1
 ROOT = [33, 33, 29, 31]; CH = [[57, 60, 64], [57, 60, 64], [53, 57, 60], [55, 59, 62]]
 start = cue['birdies'][0] - .1
 for k in range(int((DUR - start) / st)):
     t, s, bar = start + k * st, k % 16, k // 16; quiet = t > stop
+    if ad - .02 < t < ad + .55: continue  # the music stops with the frozen frame
     if s in (0, 6, 10): put(mus, kick(), t, .9 if not quiet else .5)
     if s in (4, 12) and not quiet: put(mus, snare(), t, .55)
     if s % 2 == 0: put(mus, hat(), t, .5)
