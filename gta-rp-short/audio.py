@@ -1,10 +1,10 @@
-"""Soundtrack for episode 1: ep1/out/audio.wav from ep1/out/cues.json and ep1/voice/t*.wav.
+"""Soundtrack for one episode (python audio.py ep2): epN/out/audio.wav from epN/out/cues.json and epN/voice/t*.wav.
 All effects are synthesised here and the music is an original loop, so nothing needs a licence."""
-import json, wave, re
+import json, wave, re, sys
 import numpy as np
 from scipy.signal import butter, sosfilt
-SR = 44100
-J = json.load(open('ep1/out/cues.json')); DUR = J['dur']; N = int(DUR * SR); R = np.random.default_rng(5)
+SR = 44100; EP = sys.argv[1] if len(sys.argv) > 1 else 'ep1'
+J = json.load(open(f'{EP}/out/cues.json')); DUR = J['dur']; N = int(DUR * SR); R = np.random.default_rng(5)
 tt = lambda d: np.arange(int(d * SR)) / SR
 def flt(x, lo=None, hi=None):
     return sosfilt(butter(2, [lo, hi] if lo and hi else (hi or lo), 'band' if lo and hi else ('low' if hi else 'high'), fs=SR, output='sos'), x)
@@ -36,8 +36,12 @@ def popp(d=.12): t = tt(d); return sw(380, 950, d) * np.exp(-t * 22) * .6
 def splat(d=.35): t = tt(d); return flt(nz(d), 200, 1600) * np.exp(-t * 14) * (.6 + .4 * np.sin(t * 190))
 def siren(d): t = tt(d); x = np.sin(2 * np.pi * np.cumsum(820 + 330 * np.sin(2 * np.pi * 1.6 * t)) / SR); return flt(np.tanh(x * 2), 400, 3200) * np.minimum(1, t / .6) * np.minimum(1, (d - t) / .8) * .24
 def scratch(d=.5): t = tt(d); return flt(nz(d), 500, 4000) * (.5 + .5 * np.sin(2 * np.pi * np.cumsum(26 - 34 * t) / SR)) * np.exp(-t * 4) * 1.1
-FX = dict(scratch=scratch, engine_far=lambda d: engine(d, True), engine=engine, siren=siren, screech=screech, crash=crash, boing=boing, thud=thud, birdies=birdies, sparkle=sparkle, coin=coin, whoosh=whoosh, stamp=stamp, pop=popp, splat=splat)
-cue = {}; [cue.setdefault(c['k'], []).append(c['t']) for c in J['cues']]
+def sneeze(d=.5): t = tt(d); return flt(nz(d), 700, 6000) * np.exp(-((t - .12) / .07) ** 2) * 1.6 + sw(520, 180, d) * np.exp(-((t - .1) / .06) ** 2) * .7
+def cuffs(d=.4):
+    o = np.zeros(int(d * SR))
+    for k in range(5): q = tt(.05); put(o, (np.sin(2 * np.pi * 3100 * q) + np.sin(2 * np.pi * 4700 * q)) * np.exp(-q * 90) * .35, k * .06)
+    return o
+FX = dict(scratch=scratch, sneeze=sneeze, cuffs=cuffs, engine_far=lambda d: engine(d, True), engine=engine, siren=siren, screech=screech, crash=crash, boing=boing, thud=thud, birdies=birdies, sparkle=sparkle, coin=coin, whoosh=whoosh, stamp=stamp, pop=popp, splat=splat)
 sfx = np.zeros(N)
 for c in J['cues']:
     fn = FX[c['k']]; g = {'engine': .4, 'engine_far': .6, 'crash': .75}.get(c['k'], .7); put(sfx, fn(c['d']) if 'd' in c else fn(), c['t'], g)
@@ -48,25 +52,25 @@ def snare(): t = tt(.2); return flt(nz(.2), 900, 7000) * np.exp(-t * 20) * .8 + 
 def hat(): t = tt(.05); return flt(nz(.05), 7000) * np.exp(-t * 90) * .4
 def bass(m, d): t = tt(d); p = m2f(m) * t; return flt((p % 1 - .5) + .5 * np.sin(2 * np.pi * p), None, 520) * np.exp(-t * 4) * np.minimum(1, (d - t) / .02) * .9
 def pluck(m, d=.35): t = tt(d); return flt(np.sign(np.sin(2 * np.pi * m2f(m) * t)) * .3, None, 2600) * np.exp(-t * 11)
-mus = np.zeros(N); st = 60 / 116 / 4; hit = cue['crash'][0]; ad = cue['scratch'][0]; stop = cue['stamp'][2] - 1.1
+mus = np.zeros(N); st = 60 / 116 / 4; M = J['music']; hit = M['hit']; mute = M['mute']; stop = M['stop']
 ROOT = [33, 33, 29, 31]; CH = [[57, 60, 64], [57, 60, 64], [53, 57, 60], [55, 59, 62]]
-start = cue['birdies'][0] - .1
+start = M['start']
 for k in range(int((DUR - start) / st)):
     t, s, bar = start + k * st, k % 16, k // 16; quiet = t > stop
-    if ad - .02 < t < ad + .55: continue  # the music stops with the frozen frame
+    if mute[0] < t < mute[1]: continue  # the music stops with the frozen frame
     if s in (0, 6, 10): put(mus, kick(), t, .9 if not quiet else .5)
     if s in (4, 12) and not quiet: put(mus, snare(), t, .55)
     if s % 2 == 0: put(mus, hat(), t, .5)
     if s in (0, 3, 6, 10, 13): put(mus, bass(ROOT[bar % 4] + (12 if s == 13 else 0), st * 2.2), t, .55)
     if s in (2, 5, 8, 11, 14) and not quiet:
         for n in CH[bar % 4]: put(mus, pluck(n + 12), t, .16)
-for k in range(8): put(mus, hat(), .1 + k * (hit - .2) / 8, .6)
+for k in range(8 if hit else 0): put(mus, hat(), .1 + k * (hit - .2) / 8, .6)
 import subprocess
-voice = np.zeros(N); L = json.loads(re.search(r'LINES = (\[.*?\]);', open('ep1/lines.js', encoding='utf-8').read(), re.S)[1])
+voice = np.zeros(N); L = json.loads(re.search(r'LINES = (\[.*?\]);', open(f'{EP}/lines.js', encoding='utf-8').read(), re.S)[1])
 for i, l in enumerate(L, 1):
-    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'ep1/voice/t{i}.wav', '-af', 'highpass=f=80,equalizer=f=3200:t=q:w=1.2:g=3,acompressor=threshold=-18dB:ratio=3:attack=5:release=80:makeup=2', '-ar', str(SR), '-ac', '1', '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{EP}/voice/t{i}.wav', '-af', 'highpass=f=80,equalizer=f=3200:t=q:w=1.2:g=3,acompressor=threshold=-18dB:ratio=3:attack=5:release=80:makeup=2', '-ar', str(SR), '-ac', '1', '-f', 'f32le', '-'], capture_output=True, check=True).stdout
     v = np.frombuffer(raw, np.float32).astype(float); put(voice, v / abs(v).max() * .85, l['a'])
 e = np.clip(np.convolve(abs(voice), np.ones(6000) / 6000, 'same') * 8, 0, 1)
 mix = np.tanh(voice * 1.1 + sfx * (1 - .5 * e) * .75 + mus * (1 - .55 * e) * .42); f = int(.25 * SR); mix[-f:] *= np.linspace(1, 0, f)
-with wave.open('ep1/out/audio.wav', 'w') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(mix, -1, 1) * 32000).astype(np.int16).tobytes())
+with wave.open(f'{EP}/out/audio.wav', 'w') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(mix, -1, 1) * 32000).astype(np.int16).tobytes())
 print('ok', DUR)

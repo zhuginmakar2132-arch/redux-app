@@ -1,8 +1,10 @@
-"""Places the voice lines ep1/voice/t1..t10.wav on the timeline and writes ep1/lines.js.
+"""Places the voice lines epN/voice/t*.wav on the timeline and writes epN/lines.js.
 Every scene is tied to these times, so replacing the voice files and re-running this re-times the whole video."""
-import json, os, wave
-here = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ep1')
-GAPS = [0.55, 0.45, 0.45, 1.0, 0.8, 0.45, 0.25, 0.65, 0.35, 2.4]
+import json, os, sys, wave
+EP = sys.argv[1] if len(sys.argv) > 1 else 'ep1'
+here = os.path.join(os.path.dirname(os.path.abspath(__file__)), EP)
+GAPS = {'ep1': [0.55, 0.45, 0.45, 1.0, 0.8, 0.45, 0.25, 0.65, 0.35, 2.4],
+        'ep2': [0.5, 0.45, 0.5, 0.6, 0.8, 0.5, 0.45, 0.35, 2.4]}[EP]
 text = [l.strip() for l in open(os.path.join(here, 'lines.txt'), encoding='utf-8') if l.strip()]
 t, out = 0.25, []
 for i, (s, g) in enumerate(zip(text, GAPS), 1):

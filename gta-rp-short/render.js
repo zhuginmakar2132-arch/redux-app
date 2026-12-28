@@ -1,12 +1,13 @@
+// EP=ep2 selects the episode (default ep1)
 // node render.js preview 0.5 3 ...  -> ep1/preview/*.png
 // node render.js video              -> ep1/out/video.mp4 (4 workers, finished chunks are kept)
 // node render.js cues               -> ep1/out/cues.json (sound cues for audio.py)
 const { chromium } = require('playwright'), { spawn, execFileSync } = require('child_process'), fs = require('fs'), path = require('path');
-const FPS = 30, OUT = path.join(__dirname, 'ep1/out'), PRE = path.join(__dirname, 'ep1/preview'), SEG = path.join(OUT, 'seg');
+const EP = process.env.EP || 'ep1', FPS = 30, OUT = path.join(__dirname, EP, 'out'), PRE = path.join(__dirname, EP, 'preview'), SEG = path.join(OUT, 'seg');
 async function open(br) {
   const p = await br.newPage({ viewport: { width: 1080, height: 1920 } });
   p.on('pageerror', e => { console.error('PAGE ERROR', e.message); process.exit(1); });
-  await p.goto('file://' + path.join(__dirname, 'ep1.html') + '?render');
+  await p.goto('file://' + path.join(__dirname, EP + '.html') + '?render');
   await p.waitForFunction(() => window.READY, null, { timeout: 120000 });
   return p;
 }
@@ -19,7 +20,7 @@ const shot = async (p, t) => Buffer.from(await p.evaluate(t => { renderAt(t); re
     await Promise.all([...Array(N).keys()].map(async i => { const p = await open(br); for (let k = i; k < args.length; k += N) fs.writeFileSync(path.join(PRE, `f_${(+args[k]).toFixed(2).padStart(5, '0')}.jpg`), await shot(p, +args[k])); }));
   } else {
     const p0 = await open(br), dur = await p0.evaluate(() => DUR);
-    fs.writeFileSync(path.join(OUT, 'cues.json'), JSON.stringify({ dur, cues: await p0.evaluate(() => CUES) }));
+    fs.writeFileSync(path.join(OUT, 'cues.json'), JSON.stringify({ dur, cues: await p0.evaluate(() => CUES), music: await p0.evaluate(() => MUSIC) }));
     if (mode === 'video') {
       const F = Math.round(dur * FPS), jobs = []; for (let f = 0; f < F; f += 30) jobs.push(f);
       const file = f => path.join(SEG, `s_${String(f).padStart(5, '0')}.mp4`), all = [...jobs];
