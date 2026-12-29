@@ -24,8 +24,9 @@ const shot = async (p, t) => Buffer.from(await p.evaluate(t => { renderAt(t); re
     if (mode === 'video') {
       const F = Math.round(dur * FPS), jobs = []; for (let f = 0; f < F; f += 30) jobs.push(f);
       const file = f => path.join(SEG, `s_${String(f).padStart(5, '0')}.mp4`), all = [...jobs];
-      await Promise.all([0, 1, 2, 3].map(async () => {
-        const p = await open(br);
+      await p0.close();
+      await Promise.all([...Array(+process.env.WORKERS || 4).keys()].map(async () => { // one browser each: pages of one browser share a single GL process
+        const b = await chromium.launch({ args: ['--allow-file-access-from-files'] }), p = await open(b);
         for (let f; (f = jobs.shift()) !== undefined;) {
           if (fs.existsSync(file(f))) continue;
           const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', FPS, '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', file(f) + '.tmp.mp4']);
@@ -33,6 +34,7 @@ const shot = async (p, t) => Buffer.from(await p.evaluate(t => { renderAt(t); re
           for (let k = f; k < Math.min(F, f + 30); k++) if (!ff.stdin.write(await shot(p, k / FPS))) await new Promise(r => ff.stdin.once('drain', r));
           ff.stdin.end(); await done; fs.renameSync(file(f) + '.tmp.mp4', file(f)); console.log('chunk', f, '/', F);
         }
+        await b.close();
       }));
       fs.writeFileSync(path.join(OUT, 'list.txt'), all.map(f => `file '${file(f)}'`).join('\n'));
       execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', path.join(OUT, 'list.txt'), '-c', 'copy', path.join(OUT, 'video.mp4')]);
