@@ -9,7 +9,7 @@ from aiogram.types import CallbackQuery, ErrorEvent
 
 from .config import Config
 from .db import Database
-from .handlers import admin, builder, catalog, common, picker, premium
+from .handlers import admin, builder, catalog, common, picker, premium, promo
 from .middlewares import ContextMiddleware
 
 log = logging.getLogger(__name__)
@@ -22,7 +22,7 @@ def build_dispatcher(db: Database, cfg: Config) -> Dispatcher:
     # buttons would open personal flows for anyone who taps them, so those updates are dropped here.
     dp.message.filter(F.chat.type == "private")
     dp.callback_query.filter(F.message.chat.type == "private")
-    dp.include_routers(admin.router, premium.router, picker.router, builder.router, catalog.router, common.router)
+    dp.include_routers(admin.router, premium.router, promo.router, picker.router, builder.router, catalog.router, common.router)
 
     fallback = Router(name="fallback")
 

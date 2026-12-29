@@ -18,6 +18,7 @@ from ..db import Database
 from ..premium import fmt_date
 from ..ui import HOME, AdmCb, btn, kb, show
 from .catalog import mod_card
+from .promo import clean_code
 
 log = logging.getLogger(__name__)
 router = Router(name="admin")
@@ -36,6 +37,15 @@ class AddMod(StatesGroup):
     description = State()
     file = State()
     install = State()
+    photo = State()
+
+
+class EditPhoto(StatesGroup):
+    photo = State()
+
+
+class NewPromo(StatesGroup):
+    code = State()
 
 
 class Broadcast(StatesGroup):
@@ -50,6 +60,7 @@ def admin_kb():
     return kb([btn("➕ Добавить мод", AdmCb(act="add")), btn("📦 Моды", AdmCb(act="mods"))],
               [btn("💎 Премиумы", AdmCb(act="prem")), btn("🎁 Выдать премиум", AdmCb(act="grant"))],
               [btn("📣 Рассылка", AdmCb(act="bc")), btn("🧹 Удалить примеры", AdmCb(act="noex"))],
+              [btn("🎟 Промокоды", AdmCb(act="promo"))],
               [HOME()])
 
 
@@ -208,7 +219,7 @@ async def cb_add(cb: CallbackQuery, state: FSMContext) -> None:
     await state.clear()
     rows = [[btn(f"{c.emoji} {c.title}", AdmCb(act="addcat", val=c.key))] for c in CATEGORIES]
     rows.append([btn("✖ Отмена", AdmCb(act="home"))])
-    await show(cb, "➕ <b>Новый мод</b> · 1/6\n\nКатегория?", kb(*rows))
+    await show(cb, "➕ <b>Новый мод</b> · 1/8\n\nКатегория?", kb(*rows))
 
 
 @router.callback_query(AdmCb.filter(F.act == "addcat"))
@@ -217,14 +228,14 @@ async def cb_addcat(cb: CallbackQuery, callback_data: AdmCb, state: FSMContext) 
         return
     await state.set_state(AddMod.title)
     await state.update_data(category=callback_data.val)
-    await show(cb, f"➕ {cat_label(callback_data.val)} · 2/6\n\nНазвание мода?", kb([btn("✖ Отмена", AdmCb(act="home"))]))
+    await show(cb, f"➕ {cat_label(callback_data.val)} · 2/8\n\nНазвание мода?", kb([btn("✖ Отмена", AdmCb(act="home"))]))
 
 
 @router.message(AddMod.title, F.text, ~F.text.startswith("/"))
 async def on_title(message: Message, state: FSMContext) -> None:
     await state.update_data(title=message.text.strip()[:60])
     await state.set_state(AddMod.description)
-    await message.answer("3/6 · Короткое описание (что меняет). Или <code>-</code>, чтобы пропустить.")
+    await message.answer("3/8 · Короткое описание (что меняет). Или <code>-</code>, чтобы пропустить.")
 
 
 @router.message(AddMod.description, F.text, ~F.text.startswith("/"))
@@ -232,7 +243,7 @@ async def on_desc(message: Message, state: FSMContext) -> None:
     text = message.text.strip()
     await state.update_data(description="" if text == "-" else text[:400])
     await state.set_state(AddMod.file)
-    await message.answer("4/6 · Пришли файл мода (архив до 50 МБ) или ссылку на скачивание.\n"
+    await message.answer("4/8 · Пришли файл мода (архив до 50 МБ) или ссылку на скачивание.\n"
                          "<code>-</code> чтобы добавить без файла.")
 
 
@@ -253,14 +264,14 @@ async def on_link(message: Message, state: FSMContext) -> None:
 
 
 async def ask_weight(message: Message) -> None:
-    await message.answer("5/6 · Насколько мод тяжёлый для ПК?",
+    await message.answer("5/8 · Насколько мод тяжёлый для ПК?",
                          reply_markup=kb([btn(label, AdmCb(act="w", val=str(w))) for w, label in WEIGHTS.items()]))
 
 
 @router.callback_query(AdmCb.filter(F.act == "w"))
 async def cb_weight(cb: CallbackQuery, callback_data: AdmCb, state: FSMContext) -> None:
     await state.update_data(weight=int(callback_data.val))
-    await show(cb, "6/6 · Кому доступен в каталоге?",
+    await show(cb, "6/8 · Кому доступен в каталоге?",
                kb([btn("🆓 Всем", AdmCb(act="p", val="0")), btn("💎 Только премиум", AdmCb(act="p", val="1"))]))
 
 
@@ -268,23 +279,104 @@ async def cb_weight(cb: CallbackQuery, callback_data: AdmCb, state: FSMContext) 
 async def cb_prem_flag(cb: CallbackQuery, callback_data: AdmCb, state: FSMContext) -> None:
     await state.update_data(premium=callback_data.val == "1")
     await state.set_state(AddMod.install)
-    await show(cb, "Последнее: как установить? Например «Распакуй в папку с игрой с заменой». "
+    await show(cb, "7/8 · Как установить? Например «Распакуй в папку с игрой с заменой». "
                    "Или <code>-</code>.")
 
 
 @router.message(AddMod.install, F.text, ~F.text.startswith("/"))
-async def on_install(message: Message, state: FSMContext, db: Database) -> None:
+async def on_install(message: Message, state: FSMContext) -> None:
+    await state.update_data(install="" if message.text.strip() == "-" else message.text.strip()[:400])
+    await state.set_state(AddMod.photo)
+    await message.answer("8/8 · Пришли скриншот из игры с этим модом: он будет в карточке. Или <code>-</code>, чтобы пропустить.")
+
+
+@router.message(AddMod.photo, F.photo)
+@router.message(AddMod.photo, F.text == "-")
+async def on_photo(message: Message, state: FSMContext, db: Database) -> None:
     d = await state.get_data()
     await state.clear()
     if "category" not in d or "title" not in d:
         await message.answer("Данные потерялись, начни заново.", reply_markup=admin_kb())
         return
-    install = "" if message.text.strip() == "-" else message.text.strip()[:400]
+    photo_id = message.photo[-1].file_id if message.photo else None
     mod_id = await db.add_mod(d["category"], d["title"], d.get("description", ""), d.get("file_id"),
-                              d.get("file_name"), d.get("url"), d.get("weight", 1), d.get("premium", False), install)
+                              d.get("file_name"), d.get("url"), d.get("weight", 1), d.get("premium", False), d.get("install", ""),
+                              photo_id=photo_id)
     m = await db.get_mod(mod_id)
     await message.answer("✅ Мод добавлен\n\n" + mod_card(m),
                          reply_markup=kb([btn("➕ Ещё мод", AdmCb(act="add")), btn("◀ Админка", AdmCb(act="home"))]))
+
+
+@router.message(AddMod.photo, ~F.text.startswith("/"))
+@router.message(EditPhoto.photo, ~F.photo, ~F.text.startswith("/"))
+async def on_not_photo(message: Message) -> None:
+    await message.answer("Нужен скриншот именно как фото, не файлом. Или <code>/cancel</code>, чтобы выйти.")
+
+
+@router.callback_query(AdmCb.filter(F.act == "photo"))
+async def cb_photo(cb: CallbackQuery, callback_data: AdmCb, state: FSMContext) -> None:
+    await state.set_state(EditPhoto.photo)
+    await state.update_data(mod_id=int(callback_data.val))
+    await show(cb, "🖼 Пришли новый скриншот как фото.", kb([btn("✖ Отмена", AdmCb(act="home"))]))
+
+
+@router.message(EditPhoto.photo, F.photo)
+async def on_edit_photo(message: Message, state: FSMContext, db: Database) -> None:
+    d = await state.get_data()
+    await state.clear()
+    await db.set_photo(d["mod_id"], message.photo[-1].file_id)
+    await message.answer("✅ Скриншот сохранён.",
+                         reply_markup=kb([btn("◀ К моду", AdmCb(act="mod", val=str(d["mod_id"])))], [btn("📦 Моды", AdmCb(act="mods"))]))
+
+
+# --- promo codes ----------------------------------------------------------
+@router.callback_query(AdmCb.filter(F.act == "promo"))
+async def cb_promos(cb: CallbackQuery, db: Database, state: FSMContext) -> None:
+    await state.clear()
+    now = int(time.time())
+    lines, rows = ["🎟 <b>Промокоды</b>\n"], [[btn("➕ Новый промокод", AdmCb(act="promonew"))]]
+    for p in await db.promos():
+        end = "истёк" if p["expires_at"] <= now else "до " + fmt_date(p["expires_at"])
+        lines.append(f"<code>{escape(p['code'])}</code> · {p['days']} дн. · {p['used']}/{p['max_uses']} · {end}")
+        rows.append([btn(f"🗑 {p['code']}", AdmCb(act="promodel", val=str(p["id"])))])
+    if len(lines) == 1:
+        lines.append("Пока нет ни одного.")
+    rows.append([btn("◀ Админка", AdmCb(act="home"))])
+    await show(cb, "\n".join(lines), kb(*rows))
+
+
+@router.callback_query(AdmCb.filter(F.act == "promodel"))
+async def cb_promo_del(cb: CallbackQuery, callback_data: AdmCb, db: Database, state: FSMContext) -> None:
+    await db.delete_promo(int(callback_data.val))
+    await cb_promos(cb, db, state)
+
+
+@router.callback_query(AdmCb.filter(F.act == "promonew"))
+async def cb_promo_new(cb: CallbackQuery, state: FSMContext) -> None:
+    await state.set_state(NewPromo.code)
+    await show(cb, "🎟 Пришли одной строкой: код, дни премиума, сколько человек может ввести, сколько дней код работает.\n\n"
+                   "Пример: <code>ЯЩЕР 1 100 7</code>\nЭто 1 день премиума первым 100 людям, код живёт неделю.",
+               kb([btn("✖ Отмена", AdmCb(act="promo"))]))
+
+
+@router.message(NewPromo.code, F.text, ~F.text.startswith("/"))
+async def on_promo(message: Message, state: FSMContext, db: Database, bot: Bot) -> None:
+    parts = message.text.split()
+    code = clean_code(parts[0])
+    nums = [int(x) for x in parts[1:] if x.isdecimal() and len(x) <= 6]
+    if not code or len(parts) != 4 or len(nums) != 3 or not (1 <= nums[0] <= 365 and nums[1] >= 1 and 1 <= nums[2] <= 365):
+        await message.answer("Не понял. Код: 3–24 буквы или цифры, потом три числа. Пример: <code>ЯЩЕР 1 100 7</code>")
+        return
+    days, uses, live = nums
+    until = int(time.time()) + live * 86400
+    if not await db.add_promo(code, days, uses, until):
+        await message.answer("Такой код уже есть. Придумай другой или сначала удали старый.")
+        return
+    await state.clear()
+    text = f"✅ Код <code>{escape(code)}</code>: {days} дн. премиума, {uses} чел., до {fmt_date(until)}."
+    if code.isascii():
+        text += f"\nСсылка сразу с кодом: https://t.me/{(await bot.me()).username}?start=promo_{code}"
+    await message.answer(text, reply_markup=kb([btn("🎟 Промокоды", AdmCb(act="promo"))], [btn("◀ Админка", AdmCb(act="home"))]))
 
 
 @router.callback_query(AdmCb.filter(F.act == "mods"))
@@ -292,15 +384,27 @@ async def cb_mods(cb: CallbackQuery, db: Database) -> None:
     counts = await db.category_counts()
     rows = [[btn(f"{c.emoji} {c.title} · {counts.get(c.key, 0)}", AdmCb(act="modcat", val=c.key))] for c in CATEGORIES]
     rows.append([btn("◀ Админка", AdmCb(act="home"))])
-    await show(cb, "📦 Моды по категориям. Нажми мод, чтобы удалить.", kb(*rows))
+    await show(cb, "📦 Моды по категориям. Нажми мод, чтобы поменять скриншот или удалить.", kb(*rows))
 
 
 @router.callback_query(AdmCb.filter(F.act == "modcat"))
 async def cb_modcat(cb: CallbackQuery, callback_data: AdmCb, db: Database) -> None:
     mods = await db.mods_in(callback_data.val)
-    rows = [[btn(f"🗑 {m.title}", AdmCb(act="del", val=str(m.id)))] for m in mods[:40]]
+    rows = [[btn(f"{'🖼 ' if m.photo_id else ''}{m.title}", AdmCb(act="mod", val=str(m.id)))] for m in mods[:40]]
     rows.append([btn("◀ Категории", AdmCb(act="mods"))])
     await show(cb, f"{cat_label(callback_data.val)}: {len(mods)} мод.", kb(*rows))
+
+
+@router.callback_query(AdmCb.filter(F.act == "mod"))
+async def cb_admin_mod(cb: CallbackQuery, callback_data: AdmCb, db: Database) -> None:
+    m = await db.get_mod(int(callback_data.val))
+    if not m:
+        await cb.answer("Уже удалён", show_alert=True)
+        return
+    likes, downs, _ = await db.mod_stats(m.id)
+    await show(cb, f"{mod_card(m)}\n\n❤️ {likes} · 📥 {downs} · скриншот: {'есть' if m.photo_id else 'нет'}",
+               kb([btn("🖼 Сменить скриншот" if m.photo_id else "🖼 Добавить скриншот", AdmCb(act="photo", val=str(m.id)))],
+                  [btn("🗑 Удалить", AdmCb(act="del", val=str(m.id))), btn("◀ Назад", AdmCb(act="modcat", val=m.category))]))
 
 
 @router.callback_query(AdmCb.filter(F.act == "del"))

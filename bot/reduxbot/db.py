@@ -1,4 +1,4 @@
-"""SQLite storage: users, premium, Stars payments, the mod catalog and saved builds."""
+"""SQLite storage: users, premium, Stars payments, the mod catalog and saved builds, likes, downloads and promo codes."""
 from __future__ import annotations
 
 import asyncio
@@ -45,7 +45,8 @@ CREATE TABLE IF NOT EXISTS mods (
     premium     INTEGER NOT NULL DEFAULT 0,
     install     TEXT NOT NULL DEFAULT '',
     example     INTEGER NOT NULL DEFAULT 0,
-    created_at  INTEGER NOT NULL
+    created_at  INTEGER NOT NULL,
+    photo_id    TEXT
 );
 CREATE INDEX IF NOT EXISTS mods_cat ON mods(category);
 CREATE TABLE IF NOT EXISTS builds (
@@ -56,6 +57,29 @@ CREATE TABLE IF NOT EXISTS builds (
     created_at  INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS builds_user ON builds(user_id);
+CREATE TABLE IF NOT EXISTS likes (
+    mod_id  INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    PRIMARY KEY (mod_id, user_id)
+);
+CREATE TABLE IF NOT EXISTS downloads (
+    mod_id  INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    PRIMARY KEY (mod_id, user_id)
+);
+CREATE TABLE IF NOT EXISTS promos (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    code        TEXT NOT NULL UNIQUE,
+    days        INTEGER NOT NULL,
+    max_uses    INTEGER NOT NULL,
+    expires_at  INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS promo_uses (
+    promo_id    INTEGER NOT NULL,
+    user_id     INTEGER NOT NULL,
+    used_at     INTEGER NOT NULL,
+    PRIMARY KEY (promo_id, user_id)
+);
 """
 
 
@@ -85,6 +109,7 @@ class Mod:
     premium: bool
     install: str
     example: bool
+    photo_id: str | None = None
 
 
 @dataclass
@@ -98,7 +123,7 @@ class Build:
 
 def _mod(row) -> Mod:
     return Mod(row["id"], row["category"], row["title"], row["description"], row["file_id"], row["file_name"],
-               row["url"], row["weight"], bool(row["premium"]), row["install"], bool(row["example"]))
+               row["url"], row["weight"], bool(row["premium"]), row["install"], bool(row["example"]), row["photo_id"])
 
 
 def _user(row) -> User:
@@ -122,6 +147,11 @@ class Database:
         await self.conn.execute("PRAGMA journal_mode=WAL")
         await self.conn.execute("PRAGMA foreign_keys=ON")
         await self.conn.executescript(SCHEMA)
+        # databases created before screenshots existed have no photo_id column
+        async with self.conn.execute("PRAGMA table_info(mods)") as cur:
+            columns = {r["name"] for r in await cur.fetchall()}
+        if "photo_id" not in columns:
+            await self.conn.execute("ALTER TABLE mods ADD COLUMN photo_id TEXT")
         await self.conn.commit()
 
     async def close(self) -> None:
@@ -222,6 +252,45 @@ class Database:
             pay = await self.get_payment(charge_id)
             return await self.remove_premium_days(pay["user_id"], pay["days"], now)
 
+    # promo codes ---------------------------------------------------------
+    async def add_promo(self, code: str, days: int, max_uses: int, expires_at: int) -> bool:
+        """False if this code already exists."""
+        cur = await self.conn.execute("INSERT OR IGNORE INTO promos(code, days, max_uses, expires_at) VALUES(?,?,?,?)",
+                                      (code, days, max_uses, expires_at))
+        await self.conn.commit()
+        return cur.rowcount > 0
+
+    async def promos(self):
+        async with self.conn.execute("SELECT p.*, (SELECT COUNT(*) FROM promo_uses u WHERE u.promo_id=p.id) AS used "
+                                     "FROM promos p ORDER BY id DESC LIMIT 30") as cur:
+            return await cur.fetchall()
+
+    async def delete_promo(self, promo_id: int) -> None:
+        await self.conn.execute("DELETE FROM promos WHERE id=?", (promo_id,))
+        await self.conn.commit()
+
+    async def redeem(self, code: str, uid: int, now: int | None = None) -> tuple[str, int, int]:
+        """Use a code: (status, days, premium end), status is ok | unknown | expired | used | full."""
+        now = now or int(time.time())
+        async with self.money:  # the limit check and the grant must not interleave with another redeem
+            async with self.conn.execute("SELECT * FROM promos WHERE code=?", (code,)) as cur:
+                p = await cur.fetchone()
+            if not p:
+                return "unknown", 0, 0
+            async with self.conn.execute("SELECT COUNT(*), COALESCE(SUM(user_id=?),0) FROM promo_uses WHERE promo_id=?",
+                                         (uid, p["id"])) as cur:
+                used, mine = await cur.fetchone()
+            if mine:
+                return "used", 0, 0
+            if p["expires_at"] <= now:
+                return "expired", 0, 0
+            if used >= p["max_uses"]:
+                return "full", 0, 0
+            await self.conn.execute("INSERT INTO promo_uses(promo_id, user_id, used_at) VALUES(?,?,?)", (p["id"], uid, now))
+            until = await self.add_premium_days(uid, p["days"], now, commit=False)
+            await self.conn.commit()
+            return "ok", p["days"], until
+
     async def user_payments(self, uid: int, limit: int = 10):
         async with self.conn.execute(
             "SELECT * FROM payments WHERE user_id=? ORDER BY created_at DESC LIMIT ?", (uid, limit)
@@ -284,11 +353,11 @@ class Database:
     # mods ----------------------------------------------------------------
     async def add_mod(self, category: str, title: str, description: str = "", file_id: str | None = None,
                       file_name: str | None = None, url: str | None = None, weight: int = 1, premium: bool = False,
-                      install: str = "", example: bool = False) -> int:
+                      install: str = "", example: bool = False, photo_id: str | None = None) -> int:
         cur = await self.conn.execute(
-            "INSERT INTO mods(category, title, description, file_id, file_name, url, weight, premium, install, example, created_at) "
-            "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
-            (category, title, description, file_id, file_name, url, weight, int(premium), install, int(example), int(time.time())),
+            "INSERT INTO mods(category, title, description, file_id, file_name, url, weight, premium, install, example, created_at, photo_id) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+            (category, title, description, file_id, file_name, url, weight, int(premium), install, int(example), int(time.time()), photo_id),
         )
         await self.conn.commit()
         return cur.lastrowid
@@ -316,8 +385,50 @@ class Database:
 
     async def delete_mod(self, mod_id: int) -> bool:
         cur = await self.conn.execute("DELETE FROM mods WHERE id=?", (mod_id,))
+        await self.conn.execute("DELETE FROM likes WHERE mod_id=?", (mod_id,))
+        await self.conn.execute("DELETE FROM downloads WHERE mod_id=?", (mod_id,))
         await self.conn.commit()
         return cur.rowcount > 0
+
+    async def set_photo(self, mod_id: int, photo_id: str | None) -> None:
+        await self.conn.execute("UPDATE mods SET photo_id=? WHERE id=?", (photo_id, mod_id))
+        await self.conn.commit()
+
+    async def toggle_like(self, mod_id: int, uid: int) -> bool:
+        """Returns True if the mod is liked after the call."""
+        cur = await self.conn.execute("DELETE FROM likes WHERE mod_id=? AND user_id=?", (mod_id, uid))
+        liked = cur.rowcount == 0
+        if liked:
+            await self.conn.execute("INSERT OR IGNORE INTO likes(mod_id, user_id) VALUES(?,?)", (mod_id, uid))
+        await self.conn.commit()
+        return liked
+
+    async def add_download(self, mod_id: int, uid: int) -> None:
+        """One person counts once per mod, so nobody can push a mod up by tapping Download."""
+        await self.conn.execute("INSERT OR IGNORE INTO downloads(mod_id, user_id) VALUES(?,?)", (mod_id, uid))
+        await self.conn.commit()
+
+    async def mod_stats(self, mod_id: int, uid: int = 0) -> tuple[int, int, bool]:
+        """(likes, people who downloaded it, liked by this user)"""
+        async with self.conn.execute(
+            "SELECT (SELECT COUNT(*) FROM likes WHERE mod_id=?), (SELECT COUNT(*) FROM downloads WHERE mod_id=?), "
+            "EXISTS(SELECT 1 FROM likes WHERE mod_id=? AND user_id=?)", (mod_id, mod_id, mod_id, uid)
+        ) as cur:
+            r = await cur.fetchone()
+        return r[0], r[1], bool(r[2])
+
+    async def top_mods(self, limit: int = 10) -> list[tuple[Mod, int, int]]:
+        """Real mods (not examples) somebody liked or downloaded, best first, with likes and downloads."""
+        async with self.conn.execute(
+            "SELECT * FROM (SELECT m.*, (SELECT COUNT(*) FROM likes l WHERE l.mod_id=m.id) AS n_likes, "
+            "(SELECT COUNT(*) FROM downloads d WHERE d.mod_id=m.id) AS n_downloads FROM mods m WHERE example=0) "
+            "WHERE n_likes + n_downloads > 0 ORDER BY n_likes DESC, n_downloads DESC, id DESC LIMIT ?", (limit,)
+        ) as cur:
+            return [(_mod(r), r["n_likes"], r["n_downloads"]) for r in await cur.fetchall()]
+
+    async def new_mods(self, limit: int = 10) -> list[Mod]:
+        async with self.conn.execute("SELECT * FROM mods WHERE example=0 ORDER BY id DESC LIMIT ?", (limit,)) as cur:
+            return [_mod(r) for r in await cur.fetchall()]
 
     async def delete_examples(self) -> int:
         cur = await self.conn.execute("DELETE FROM mods WHERE example=1")

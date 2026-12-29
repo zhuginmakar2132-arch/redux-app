@@ -36,6 +36,8 @@ class FakeSession(BaseSession):
         if isinstance(method, SendMediaGroup):
             return [Message(message_id=next(self.ids), date=now, chat=chat) for _ in method.media]
         rt = method.__returning__
+        if type(method).__name__ == "GetMe":
+            return TgUser(id=1, is_bot=True, first_name="Bot", username="test_bot")
         if rt is bool or rt == "bool":
             return True
         try:
@@ -90,8 +92,9 @@ class Harness:
                       chat=Chat(id=uid, type="private"), from_user=self.tg(uid), text=text, **extra)
         await self.dp.feed_update(self.bot, Update(update_id=next(self.uid), message=msg))
 
-    async def press(self, data: str, uid: int = USER):
-        msg = Message(message_id=5, date=datetime.now(timezone.utc), chat=Chat(id=uid, type="private"), text="screen")
+    async def press(self, data: str, uid: int = USER, **extra):
+        msg = Message(message_id=5, date=datetime.now(timezone.utc), chat=Chat(id=uid, type="private"),
+                      **(extra or {"text": "screen"}))
         cb = CallbackQuery(id=str(next(self.uid)), from_user=self.tg(uid), chat_instance="x", message=msg, data=data)
         await self.dp.feed_update(self.bot, Update(update_id=next(self.uid), callback_query=cb))
 

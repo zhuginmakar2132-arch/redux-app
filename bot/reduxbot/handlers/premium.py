@@ -61,7 +61,7 @@ def offer_text(user: User, cfg: Config, now: int) -> str:
 
 def offer_kb(user: User, cfg: Config, now: int):
     label = f"⭐ Продлить на {cfg.days} дн. · {cfg.price} ⭐" if user.premium(now) else f"⭐ Купить за {cfg.price} ⭐"
-    return kb([btn(label, BuyCb(days=cfg.days))], [HOME()])
+    return kb([btn(label, BuyCb(days=cfg.days))], [btn("🎟 Ввести промокод", Nav(to="promo"))], [HOME()])
 
 
 async def paywall(event, user: User, cfg: Config, feature: str) -> None:

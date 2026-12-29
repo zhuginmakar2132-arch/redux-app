@@ -29,6 +29,7 @@ async def main() -> None:
     await bot.set_my_commands([
         BotCommand(command="menu", description="Главное меню"),
         BotCommand(command="premium", description=f"Премиум · {cfg.price} ⭐"),
+        BotCommand(command="promo", description="Ввести промокод"),
         BotCommand(command="profile", description="Профиль и сборки"),
         BotCommand(command="help", description="Как пользоваться"),
         BotCommand(command="paysupport", description="Вопросы по оплате"),

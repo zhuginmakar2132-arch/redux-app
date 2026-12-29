@@ -145,9 +145,11 @@ async def test_admin_add_mod_wizard(h):
     await h.press("adm:w:1", uid=ADMIN)
     await h.press("adm:p:1", uid=ADMIN)
     await h.send("Распакуй в папку игры", uid=ADMIN)
+    await h.send("-", uid=ADMIN)  # no screenshot
     mods = await h.db.mods_in("crosshair")
     m = next(m for m in mods if m.title == "Neon dot")
     assert m.premium and m.url == "https://example.com/mod.zip"
+    assert m.install == "Распакуй в папку игры" and m.photo_id is None
 
 
 async def test_admin_grant(h):

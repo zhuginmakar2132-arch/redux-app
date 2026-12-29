@@ -24,8 +24,11 @@ class CatCb(CallbackData, prefix="cat"):
 
 class ModCb(CallbackData, prefix="mod"):
     id: int
-    act: str = "view"  # view | get
-    page: int = 0
+    act: str = "view"  # view | get | like
+    page: int = 0  # page in the category, or FROM_TOP / FROM_NEW
+
+
+FROM_TOP, FROM_NEW = -1, -2
 
 
 class BuildCb(CallbackData, prefix="bld"):
@@ -79,6 +82,7 @@ def main_menu(user: User, now: int, price: int, is_admin: bool) -> tuple[str, In
     lock = "" if user.premium(now) else " 🔒"
     b = InlineKeyboardBuilder()
     b.row(btn("📦 Каталог редуксов", Nav(to="catalog")))
+    b.row(btn("🔥 Топ", Nav(to="top")), btn("🆕 Новинки", Nav(to="new")))
     b.row(btn(f"🛠 Собрать свой редукс{lock}", Nav(to="builder")))
     b.row(btn(f"🎯 Подбор настроек под ПК{lock}", Nav(to="picker")))
     b.row(btn("💎 Премиум" if user.premium(now) else f"💎 Премиум · {price} ⭐", Nav(to="premium")),
@@ -102,6 +106,9 @@ async def show(event: Message | CallbackQuery, text: str, markup: InlineKeyboard
                 if "message is not modified" in str(e):
                     return msg
         if isinstance(msg, Message):
+            if msg.photo:  # a mod card with a screenshot: replace it, so cards do not pile up in the chat
+                with contextlib.suppress(TelegramBadRequest):
+                    await msg.delete()
             return await msg.answer(text, reply_markup=markup, disable_web_page_preview=True)
         return await event.bot.send_message(event.from_user.id, text, reply_markup=markup, disable_web_page_preview=True)
     return await event.answer(text, reply_markup=markup, disable_web_page_preview=True)
