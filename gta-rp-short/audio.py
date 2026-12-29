@@ -41,10 +41,12 @@ def cuffs(d=.4):
     o = np.zeros(int(d * SR))
     for k in range(5): q = tt(.05); put(o, (np.sin(2 * np.pi * 3100 * q) + np.sin(2 * np.pi * 4700 * q)) * np.exp(-q * 90) * .35, k * .06)
     return o
-FX = dict(scratch=scratch, sneeze=sneeze, cuffs=cuffs, engine_far=lambda d: engine(d, True), engine=engine, siren=siren, screech=screech, crash=crash, boing=boing, thud=thud, birdies=birdies, sparkle=sparkle, coin=coin, whoosh=whoosh, stamp=stamp, pop=popp, splat=splat)
+def dial(d=1.0): t = tt(d); return np.sin(2 * np.pi * 425 * t) * np.minimum(1, t / .02) * np.minimum(1, (d - t) / .02) * .25
+def choir(d=3): t = tt(d); return sum(np.sin(2 * np.pi * f * t + 3 * np.sin(t * 5 + i)) for i, f in enumerate((261.6, 329.6, 392, 523.3, 659.3))) * np.minimum(1, t / .5) * np.minimum(1, (d - t) / .9) * .07
+FX = dict(dial=dial, choir=choir, scratch=scratch, sneeze=sneeze, cuffs=cuffs, engine_far=lambda d: engine(d, True), engine=engine, siren=siren, screech=screech, crash=crash, boing=boing, thud=thud, birdies=birdies, sparkle=sparkle, coin=coin, whoosh=whoosh, stamp=stamp, pop=popp, splat=splat)
 sfx = np.zeros(N)
 for c in J['cues']:
-    fn = FX[c['k']]; g = {'engine': .4, 'engine_far': .6, 'crash': .75}.get(c['k'], .7); put(sfx, fn(c['d']) if 'd' in c else fn(), c['t'], g)
+    fn = FX[c['k']]; g = {'engine': .4, 'engine_far': .6, 'crash': .75}.get(c['k'], .7) * c.get('g', 1); put(sfx, fn(c['d']) if 'd' in c else fn(), c['t'], g)
 # music: a funky 116 bpm loop (drums, bass, plucks); it drops out at the crash and thins under the final question
 m2f = lambda m: 440 * 2 ** ((m - 69) / 12)
 def kick(): t = tt(.28); return sw(140, 45, .28) * np.exp(-t * 13)
@@ -52,18 +54,29 @@ def snare(): t = tt(.2); return flt(nz(.2), 900, 7000) * np.exp(-t * 20) * .8 + 
 def hat(): t = tt(.05); return flt(nz(.05), 7000) * np.exp(-t * 90) * .4
 def bass(m, d): t = tt(d); p = m2f(m) * t; return flt((p % 1 - .5) + .5 * np.sin(2 * np.pi * p), None, 520) * np.exp(-t * 4) * np.minimum(1, (d - t) / .02) * .9
 def pluck(m, d=.35): t = tt(d); return flt(np.sign(np.sin(2 * np.pi * m2f(m) * t)) * .3, None, 2600) * np.exp(-t * 11)
-mus = np.zeros(N); st = 60 / 116 / 4; M = J['music']; hit = M['hit']; mute = M['mute']; stop = M['stop']
+mus = np.zeros(N); st = 60 / 116 / 4; M = J['music']; hit = M['hit']; mute = M['mute'] if not M['mute'] or isinstance(M['mute'][0], list) else [M['mute']]; tense = M.get('tense', []); long = 'tense' in M; stop = M['stop']
 ROOT = [33, 33, 29, 31]; CH = [[57, 60, 64], [57, 60, 64], [53, 57, 60], [55, 59, 62]]
+ROOT2 = [29, 31, 33, 28]; CH2 = [[53, 57, 60], [55, 59, 62], [57, 60, 64], [52, 56, 59]]  # second half of every 16 bars in the long episodes
+LEAD = [76, None, 74, 72, None, 69, 72, None, 74, None, 76, 79, None, 76, 74, None]
 start = M['start']
 for k in range(int((DUR - start) / st)):
     t, s, bar = start + k * st, k % 16, k // 16; quiet = t > stop
-    if mute[0] < t < mute[1]: continue  # the music stops with the frozen frame
+    if any(a < t < b for a, b in mute): continue  # the music stops for a joke or a frozen frame
+    if any(a < t < b for a, b in tense):  # suspense: heartbeat, low drone, ticking
+        if s in (0, 3): put(mus, kick(), t, .8)
+        if s == 0: put(mus, bass(28 + (bar % 2), st * 15), t, .6)
+        if s % 4 == 2: put(mus, pluck([64, 65, 64, 68][bar % 4] + 12, .5), t, .2)
+        if s % 2 == 0: put(mus, hat(), t, .3)
+        continue
+    B2 = long and bar % 16 >= 8; ROOT_, CH_ = (ROOT2, CH2) if B2 else (ROOT, CH)
+    if long and bar % 8 in (4, 5, 6) and s % 2 == 0 and LEAD[(s // 2 + 8 * (bar % 2)) % 16] and not quiet: put(mus, pluck(LEAD[(s // 2 + 8 * (bar % 2)) % 16], .4), t, .22)
+    if long and bar % 8 == 7 and s >= 12 and not quiet: put(mus, snare(), t, .3 + .07 * (s - 12))
     if s in (0, 6, 10): put(mus, kick(), t, .9 if not quiet else .5)
     if s in (4, 12) and not quiet: put(mus, snare(), t, .55)
     if s % 2 == 0: put(mus, hat(), t, .5)
-    if s in (0, 3, 6, 10, 13): put(mus, bass(ROOT[bar % 4] + (12 if s == 13 else 0), st * 2.2), t, .55)
+    if s in (0, 3, 6, 10, 13): put(mus, bass(ROOT_[bar % 4] + (12 if s == 13 else 0), st * 2.2), t, .55)
     if s in (2, 5, 8, 11, 14) and not quiet:
-        for n in CH[bar % 4]: put(mus, pluck(n + 12), t, .16)
+        for n in CH_[bar % 4]: put(mus, pluck(n + 12), t, .16)
 for k in range(8 if hit else 0): put(mus, hat(), .1 + k * (hit - .2) / 8, .6)
 import subprocess
 voice = np.zeros(N); L = json.loads(re.search(r'LINES = (\[.*?\]);', open(f'{EP}/lines.js', encoding='utf-8').read(), re.S)[1])

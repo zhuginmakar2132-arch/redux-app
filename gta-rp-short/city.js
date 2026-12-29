@@ -156,6 +156,7 @@ function flash(c, t, k = 1) { const a = Math.sin(t * 22) > 0, b = Math.floor(t *
 const faces = new Map();
 function face(skin, expr, blink, glasses) {
   const key = skin + expr + blink + glasses; if (faces.has(key)) return faces.get(key);
+  const open = expr.endsWith('~'); if (open) expr = expr.slice(0, -1);
   const c = mk(256, 256), g = c.getContext('2d'); g.fillStyle = skin; g.fillRect(0, 0, 256, 256); g.fillStyle = 'rgba(255,90,70,.18)'; g.beginPath(); g.arc(45, 165, 24, 0, 7); g.arc(211, 165, 24, 0, 7); g.fill();
   const wide = expr === 'scared', eye = x => {
     if (glasses) return; if (blink || expr === 'happy') { g.strokeStyle = '#2b1a12'; g.lineWidth = 11; g.lineCap = 'round'; g.beginPath(); blink ? (g.moveTo(x - 22, 118), g.lineTo(x + 22, 118)) : g.arc(x, 128, 22, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); return; }
@@ -165,7 +166,8 @@ function face(skin, expr, blink, glasses) {
   if (!glasses) { g.beginPath(); g.moveTo(48, by - bi * .6); g.lineTo(100, by + bi); g.moveTo(156, by + bi); g.lineTo(208, by - bi * .6); g.stroke(); }
   if (glasses) { g.fillStyle = '#111318'; g.beginPath(); g.roundRect(28, 82, 92, 62, 20); g.roundRect(136, 82, 92, 62, 20); g.fill(); g.fillRect(110, 92, 36, 12); g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.moveTo(44, 130); g.lineTo(74, 90); g.lineTo(90, 90); g.lineTo(58, 134); g.moveTo(152, 130); g.lineTo(182, 90); g.lineTo(198, 90); g.lineTo(166, 134); g.fill(); }
   g.fillStyle = '#5b1d1b'; g.strokeStyle = '#5b2a1f'; g.lineWidth = 10; g.beginPath();
-  if (wide) { g.ellipse(128, 200, 30, 34, 0, 0, 7); g.fill(); g.fillStyle = '#e8736d'; g.beginPath(); g.ellipse(128, 220, 18, 11, 0, 0, 7); g.fill(); }
+  if (open) { g.ellipse(128, 200, 34, 25, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.fillRect(106, 178, 44, 9); }
+  else if (wide) { g.ellipse(128, 200, 30, 34, 0, 0, 7); g.fill(); g.fillStyle = '#e8736d'; g.beginPath(); g.ellipse(128, 220, 18, 11, 0, 0, 7); g.fill(); }
   else if (expr === 'happy' || expr === 'grin') { g.moveTo(80, 176); g.quadraticCurveTo(128, 250, 176, 176); g.closePath(); g.fill(); g.fillStyle = '#fff'; g.fillRect(92, 177, 72, 13); }
   else if (expr === 'sad' || expr === 'dizzy') { g.arc(128, 222, 28, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); } else { g.moveTo(100, 196); g.quadraticCurveTo(128, 208, 158, 194); g.stroke(); }
   const t = tex(c); faces.set(key, t); return t;
