@@ -12,6 +12,9 @@ const back = k => { k = clamp(k); return 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) 
 const rnd = (a, b = 0, c = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7 + 13.3) * 43758.5453; return s - Math.floor(s); };
 const L = LINES, at = (i, f) => lerp(L[i].a, L[i].b, f);
 
+// time of a character position in a line; uses the exact sentence starts when the voice has them
+const ct = (l, n) => { const s = l.text.replace(/\*/g, ''); if (!l.s) return lerp(l.a, l.b, Math.min(1, n / s.length)); const st = [0]; for (const m of s.matchAll(/[.!?:]+ /g)) st.push(m.index + m[0].length); if (st.length !== l.s.length) throw Error('sentences: ' + s + st.length + '/' + l.s.length); let k = 0; while (k < st.length - 1 && n >= st[k + 1]) k++; const a = l.a + l.s[k], b = k < st.length - 1 ? l.a + l.s[k + 1] : l.b, len = (st[k + 1] ?? s.length) - st[k]; return lerp(a, b, Math.min(1, (n - st[k]) / len)); };
+
 // ---------- renderer ----------
 const GL = document.createElement('canvas'); GL.width = W; GL.height = H;
 const renderer = new THREE.WebGLRenderer({ canvas: GL, antialias: true, preserveDrawingBuffer: true });
@@ -221,8 +224,8 @@ function rr(x, y, w, h, r, fill, stroke, lw = 6) { ctx.beginPath(); ctx.roundRec
 function txt(s, x, y, size, col = '#fff', o = 10, al = 'center', w = 900) { F(size, w); ctx.textAlign = al; ctx.textBaseline = 'alphabetic'; if (o) { ctx.lineJoin = 'round'; ctx.strokeStyle = '#11131c'; ctx.lineWidth = o * 2; ctx.strokeText(s, x, y); } ctx.fillStyle = col; ctx.fillText(s, x, y); }
 const pop = (x, y, k, fn, rot = 0) => { if (k <= 0) return; ctx.save(); ctx.translate(x, y); ctx.scale(back(k), back(k)); ctx.rotate(rot); fn(); ctx.restore(); };
 function wipeLine(x, k) { if (k <= .001 || k >= .999) return; ctx.fillStyle = '#fff'; ctx.shadowColor = '#fff'; ctx.shadowBlur = 40; ctx.fillRect(x - 5, 0, 10, H); ctx.shadowBlur = 0; }
-const HOT = /штраф|моргнул|уставу|правила|гонщик|уезжает|наручники|адвокат|графика|сбили|Пётр|ноль|машина|стоп|бота|каталог|настройки|ПК|больницы|мусорку|светофор|хот-догами|Тормозов|редукс|боте|профиле|полиция|Один|Два|бежать|остаться|один|два|комменты|ты/i;
-const CHUNKS = L.map(l => { const words = l.text.split(' '), out = []; let cur = []; const len = () => cur.join(' ').length; for (const w of words) { if (cur.length && (len() + w.length > 19 || /[.!?:]$/.test(cur[cur.length - 1]))) { out.push(cur); cur = []; } cur.push(w); } out.push(cur); const tot = l.text.length; let n = 0; return out.map(c => { const r = { w: c.map(w => { const q = { w, a: lerp(l.a, l.b, n / tot) }; n += w.length + 1; return q; }) }; r.a = r.w[0].a; r.b = lerp(l.a, l.b, Math.min(1, n / tot)); return r; }); });
+const HOT = /штраф|моргнул|уставу|правила|гонщик|уезжает|наручники|адвокат|графика|сбили|Пётр|ноль|машина|стоп|бота|каталог|настройки|ПК|больницы|мусорку|светофор|хот-догами|Тормозов|редукс|боте|профиле|полиция|модов|Закат|Неон|Лето|Один|Два|бежать|остаться|один|два|комменты|ты/i;
+const CHUNKS = L.map(l => { const words = l.text.split(' '), out = []; let cur = []; const len = () => cur.join(' ').length; for (const w of words) { if (cur.length && (len() + w.length > 19 || /[.!?:]$/.test(cur[cur.length - 1]))) { out.push(cur); cur = []; } cur.push(w); } out.push(cur); const tot = l.text.length; let n = 0; return out.map(c => { const r = { w: c.map(w => { const q = { w, a: l.s ? ct(l, n) : lerp(l.a, l.b, n / tot) }; n += w.length + 1; return q; }) }; r.a = r.w[0].a; r.b = l.s ? ct(l, n) : lerp(l.a, l.b, Math.min(1, n / tot)); return r; }); });
 function subs(t) {
   let c; CHUNKS.forEach((q, i) => q.forEach((r, j) => { const end = j < q.length - 1 ? r.b : r.b + .25; if (t >= r.a - .03 && t < end) c = r; })); if (!c) return;
   const y = 1440; let z = 74; F(z); const s = c.w.map(q => q.w).join(' '); while (ctx.measureText(s).width > 900) F(--z); const sp = ctx.measureText(' ').width, tw = ctx.measureText(s).width; let x = W / 2 - tw / 2; const k = back(prog(t, c.a - .03, c.a + .12));
@@ -230,4 +233,4 @@ function subs(t) {
   for (const q of c.w) { F(z); const w = ctx.measureText(q.w).width; txt(q.w, x, y, z, t >= q.a - .03 ? (HOT.test(q.w) ? '#ffd23c' : '#fff') : 'rgba(255,255,255,.62)', 11, 'left'); x += w + sp; } ctx.restore();
 }
 
-export { THREE, AW, CHUNKS, F, G, GL, H, HIDE, HOT, L, MOODS, SHOPS, SIT, W, Z0, Z1, at, back, bits, bloom, box, burst, cam, camera, car, clamp, cols, composer, cop, cops, ctx, cv, cyl, dog, dogs, dream, drive, facades, face, faces, flash, focus, hemi, human, junk, lampMats, lerp, mat, mesh, mk, mood, muscle, out3, petr, pop, pose, profile, prog, puff, racer, renderer, rnd, rr, scene, sized, sky, smoke, smooth, stand, subs, suitcase, sun, tex, tlight, toss, trash, txt, winMats, wipeLine };
+export { THREE, AW, CHUNKS, F, G, GL, H, HIDE, HOT, L, MOODS, SHOPS, SIT, W, Z0, Z1, at, back, bits, bloom, box, burst, cam, camera, car, clamp, cols, composer, cop, cops, ct, ctx, cv, cyl, dog, dogs, dream, drive, facades, face, faces, flash, focus, hemi, human, junk, lampMats, lerp, mat, mesh, mk, mood, muscle, out3, petr, pop, pose, profile, prog, puff, racer, renderer, rnd, rr, scene, sized, sky, smoke, smooth, stand, subs, suitcase, sun, tex, tlight, toss, trash, txt, winMats, wipeLine };

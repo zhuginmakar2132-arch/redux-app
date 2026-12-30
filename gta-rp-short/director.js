@@ -1,7 +1,7 @@
 // Shared by episodes 2 and later: cast, rooms, moods, camera moves, dialogue, overlays.
 // An episode gives play() a list of shots [line, fraction, draw(t, d, k)], overlays, money events and sound cues.
 export * from './city.js';
-import { THREE, ST, GL, H, HIDE, L, MOODS, W, F, G, at, back, bits, box, burst, cam, car, clamp, composer, cop, cops, ctx, cyl, drive, flash, focus, hemi, human, lerp, mat, mesh, mk, mood, muscle, out3, petr, pop, pose, prog, puff, racer, rnd, rr, scene, smooth, suitcase, tex, toss, txt, wipeLine } from './city.js';
+import { THREE, ST, GL, H, HIDE, L, MOODS, W, F, G, at, back, bits, box, burst, cam, car, clamp, composer, cop, cops, ct, ctx, cyl, drive, flash, focus, hemi, human, lerp, mat, mesh, mk, mood, muscle, out3, petr, pop, pose, prog, puff, racer, rnd, rr, scene, smooth, suitcase, tex, toss, txt, wipeLine } from './city.js';
 
 // ---------- cast ----------
 const H2 = o => { const h = human(o); HIDE.push(h); return h; };
@@ -72,7 +72,7 @@ export const wob = (t, s = 9, a = .06) => Math.sin(t * s) * a;
 export const ARM = { rest: [0, .1, -.1], hips: [-.4, .35, -1.6], cross: [-1.3, -.5, -.6], up: [-2.6, .4, -.3], front: [-1.5, -.1, 0], hold: [-1.05, -.3, -.75], think: [-1.1, -.35, -1.5], phone: [-1.0, .35, -1.9], open: [-.7, .7, -.7], pray: [-1.2, -.35, -.9] };
 export const LN = t => { for (let i = 0; i < L.length; i++) if (t >= L[i].a && t < L[i].b) return L[i]; };
 export function A(p, t, o = {}) { // pose; whoever has the current line moves the mouth and nods
-  const l = LN(t), me = l && WHO[l.v][2] === p && (l.v !== 'P' || o.talk), q = { ...o }; for (const k of ['aR', 'aL']) if (typeof q[k] === 'string') q[k] = ARM[q[k]];
+  const l = LN(t), me = l && WHO[l.v]?.[2] === p && (l.v !== 'P' || o.talk), q = { ...o }; for (const k of ['aR', 'aL']) if (typeof q[k] === 'string') q[k] = ARM[q[k]];
   if (me) { if (Math.sin(t * 27) + Math.sin(t * 17.3) > -.2) q.face = (q.face || 'normal') + '~'; q.hz = (q.hz || 0) + wob(t, 8, .05); q.hx = (q.hx || 0) + wob(t, 11, .05); }
   pose(p, t, q);
 }
@@ -98,6 +98,43 @@ export const tag = (s, a, b, bg = '#2f7bff', y = 400) => [a, b, t => pop(540, y,
 export const chat = (cmd, a, b, res, ra) => [a, b, t => pop(540, 420, prog(t, a, a + .2), () => { rr(-470, -120, 940, res ? 236 : 150, 28, 'rgba(12,14,24,.88)', 'rgba(255,255,255,.35)', 4); const n = Math.floor(cmd.length * prog(t, a + .1, a + Math.min(1.1, (b - a) * .55))); txt('Пётр:', -436, -62, 40, '#ff9a3d', 0, 'left', 800); txt(cmd.slice(0, n) + (Math.floor(t * 5) % 2 ? '|' : ''), -436, -4, fit(cmd, 56, 860), '#d9b3ff', 0, 'left', 800); if (res && t > ra) { const good = res === 'УДАЧНО'; txt(res + '!', -436, 80, 66, good ? '#54e07a' : '#ff5a5a', 0, 'left'); } })];
 export const ad = (a, b, s1 = 'СОБЕРИ СВОЙ РЕДУКС', s2 = 'в нашем Telegram-боте') => [a, b, t => { rr(60, 256, 260, 66, 33, 'rgba(14,16,26,.85)'); txt('РЕКЛАМА', 190, 303, 40, '#ffd23c', 0); pop(540, 1160, prog(t, a + .5, a + .75), () => { rr(-420, -110, 840, 200, 46, '#fff', '#11131c', 8); txt(s1, 0, -22, fit(s1, 66, 770), '#11131c', 0); txt(s2, 0, 48, fit(s2, 52, 770), '#1d7fe0', 0); }); pop(540, 1620, prog(t, a + 1.1, a + 1.3), () => { const p = 1 + Math.sin(t * 10) * .035; ctx.scale(p, p); rr(-390, -62, 780, 124, 62, '#ffd23c', '#11131c', 10); txt('ССЫЛКА В ПРОФИЛЕ', 0, 23, 66, '#11131c', 0); }); }];
 export const flashW = (a, d = .35, col = '255,255,255') => [a, a + d, t => { ctx.fillStyle = `rgba(${col},${1 - prog(t, a, a + d)})`; ctx.fillRect(0, 0, W, H); }];
+// ---------- the ad: the real app on a phone, a tap, and the city changes its look ----------
+const APP = new Image(); APP.src = 'brand/app.jpg'; await APP.decode();
+MOODS.neon = { ...MOODS.night, top: '#12083a', mid: '#5a1f9e', bot: '#ff3fa4', sun: '#ff9ae0', hs: '#c9a8ff', hg: '#a03f9a', hi: 3, I: 2.2, win: 1.5, ex: 1.25, bl: .42 };
+MOODS.summer = { ...MOODS.day, top: '#0a63e6', mid: '#35a8ff', bot: '#bdf0ff', sun: '#ffe7ae', I: 4.2, hs: '#dff1ff', ex: 1.35, fog: '#a8e0fb', bl: .2 };
+const under = (() => { const g = G(), m = new THREE.MeshBasicMaterial({ map: paint(256, 256, q => { const r = q.createRadialGradient(128, 128, 20, 128, 128, 126); r.addColorStop(0, '#ff4fd0'); r.addColorStop(.55, '#7a2bff'); r.addColorStop(1, '#000'); q.fillStyle = '#000'; q.fillRect(0, 0, 256, 256); q.fillStyle = r; q.fillRect(0, 0, 256, 256); }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); const p = mesh(new THREE.PlaneGeometry(4.6, 7.4), m, 0, .03, 0, g, false); p.rotation.x = -Math.PI / 2; p.receiveShadow = false; HIDE.push({ g }); return g; })();
+const LOOK = { 'ЗАКАТ': ['eve', '#ff8a3d', '#ff3f7f'], 'НЕОН': ['neon', '#ff4fd0', '#6a35ff'], 'ЛЕТО': ['summer', '#23c4ff', '#1f7bff'] };
+export const tw = (i, w) => { const s = L[i].text.replace(/\*/g, ''), n = s.toLowerCase().indexOf(w.toLowerCase()); if (n < 0) throw Error('no word ' + w); return ct(L[i], n); };
+function phoneUI(x, y, sc, rot, scroll, tap) { // screen 516x776 in a 540x800 body
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 60; ctx.shadowOffsetY = 24; rr(-274, -404, 548, 808, 66, '#0b0b0f'); ctx.shadowColor = 'transparent'; rr(-272, -402, 544, 804, 64, null, '#8d93a3', 5);
+  ctx.beginPath(); ctx.roundRect(-258, -388, 516, 776, 52); ctx.clip(); const k = 516 / 924, hh = 160 * k, nh = 120, win = 776 - hh - nh, sy = 206 + scroll * (1470 - win / k);
+  ctx.drawImage(APP, 0, sy, 924, win / k, -258, -388 + hh, 516, win);
+  if (tap > 0) { const cx = -258 + 243 * k, cy = -388 + hh + (751 - sy) * k; ctx.lineWidth = 8; ctx.strokeStyle = '#ffd23c'; ctx.beginPath(); ctx.roundRect(cx - 118, cy - 88, 236, 176, 18); ctx.stroke(); ctx.globalAlpha = Math.max(0, 1 - tap); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx, cy, 30 + tap * 130, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+  ctx.drawImage(APP, 0, 0, 924, 160, -258, -388, 516, hh); ctx.drawImage(APP, 0, 1678, 770, 179, -258, 388 - nh, 516, nh); ctx.restore();
+}
+export function promo({ i, a = L[i].a - .1, b = L[i].b + .15, before = 'dull', names, tap, out, z = -340 }) {
+  const N = names.map(n => tw(i, n)), tp = tw(i, tap), tb = tw(i, out), link = tw(i, 'ссылка'), cnt = tw(i, 'пятисот') - .35, moods = [before, ...names.map(n => LOOK[n][0])], yaw = [.5, -.55, .42, -.3];
+  const draw = (t, m, n) => { look(m, 0, z); drive(muscle, -.15, z, 0, 0, t); if (m === 'neon') V3(under, -.15, 0, z, 0, 0, 0, 1 + Math.sin(t * 12) * .04); A(petr, t, { x: 1.35, z: z + 1.2, ry: -.25, face: n ? 'happy' : 'sad', aR: n ? [-2.5 + wob(t, 11, .15), .2, -.2] : 'rest', aL: n ? 'hips' : 'rest', y: n ? Math.abs(Math.sin(t * 7)) * .12 : 0 });
+    const s = n ? N[n - 1] : a, d = t - s, e = n < N.length ? N[n] : b; if (n) { burst(bits, t, s + .05, -.1, .6, z - 2.5, 7, 11 + n, -1, .8); kick(t, s + .1, .28); } const Y = yaw[n] + prog(t, s, e) * (n % 2 ? .35 : -.35), D = 8.2 - 1.1 * Math.exp(-Math.max(0, d) * 4) - prog(t, s, e) * .5; cam(.1 + D * Math.sin(Y), 1.5, z + D * Math.cos(Y), .1, 1.25, z, 42, t, .04 * Math.sin(Y)); };
+  const scene_ = t => { let n = 0; while (n < N.length && t >= N[n]) n++; const k = n ? smooth(prog(t, N[n - 1], N[n - 1] + .28)) : 1; if (k < 1) { draw(t, moods[n - 1], n - 1); show(); } draw(t, moods[n], n); composer.render();
+    if (k < 1) { const x = (W + 500) * k - 500; ctx.save(); ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(x + 500, 0); ctx.lineTo(x, H); ctx.lineTo(-10, H); ctx.clip(); ctx.drawImage(GL, 0, 0); ctx.restore(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 16; ctx.shadowColor = '#fff'; ctx.shadowBlur = 50; ctx.beginPath(); ctx.moveTo(x + 500, 0); ctx.lineTo(x, H); ctx.stroke(); ctx.shadowBlur = 0; } else ctx.drawImage(GL, 0, 0); return true; };
+  const ui = t => {
+    rr(60, 256, 260, 66, 33, 'rgba(14,16,26,.85)'); txt('РЕКЛАМА', 190, 303, 40, '#ffd23c', 0);
+    let n = 0; while (n < N.length && t >= N[n]) n++;
+    // the phone: slides in, scrolls, gets tapped, flies off; comes back for the link
+    const in1 = back(prog(t, a + .1, a + .5)), fly = prog(t, N[0] - .18, N[0] + .1) ** 2, in2 = back(prog(t, tb, tb + .4));
+    if (t < N[0] + .1) phoneUI(540, lerp(1900, 880, in1) + fly * 1500, 1 + .07 * Math.max(0, Math.sin(prog(t, tp, tp + .3) * Math.PI)), -.03 + Math.sin(t * 2) * .012 - fly * .5, .62 * smooth(prog(t, a + .6, tp - .35)) * (1 - 0), prog(t, tp, tp + .45));
+    if (t < N[0] - .05) pop(540, 420, prog(t, cnt, cnt + .22), () => { rr(-330, -92, 660, 150, 46, '#e0213c', '#fff', 9); txt(Math.round(509 * out3(prog(t, cnt, cnt + .7))) + ' МОДОВ', 0, 14, 98, '#fff', 0); }, -.03);
+    if (n && t < tb) { const [, c1, c2] = LOOK[names[n - 1]], s = N[n - 1]; pop(540, 440, prog(t, s + .05, s + .22), () => { const g = ctx.createLinearGradient(-300, 0, 300, 0); g.addColorStop(0, c1); g.addColorStop(1, c2); ctx.shadowColor = c1; ctx.shadowBlur = 50; rr(-330, -120, 660, 190, 60, g, '#fff', 10); ctx.shadowBlur = 0; txt(names[n - 1], 0, 24, 150, '#fff', 8); }, n % 2 ? -.04 : .04);
+      names.forEach((s2, j) => { const on = j < n; rr(150 + j * 270, 1235, 240, 76, 38, on ? LOOK[s2][1] : 'rgba(14,16,26,.75)', j === n - 1 ? '#fff' : null, 7); txt(s2, 270 + j * 270, 1287, 42, '#fff', 0); }); }
+    if (t >= tb) { phoneUI(760, lerp(1900, 850, in2), .86, .07 + Math.sin(t * 2.4) * .015, .15 + .5 * smooth(prog(t, tb + .3, b)), 0);
+      pop(290, 480, prog(t, tb + .15, tb + .4), () => { txt('MAJ|5RP', 0, 0, 104, '#fff', 13); txt('REDUX', 0, 96, 112, '#ff3d5a', 14); }, -.05);
+      [['509 модов', 0], ['Свой редукс', .15], ['Настройки под ПК', .3]].forEach(([s, d], j) => pop(255, 720 + j * 112, prog(t, tb + .3 + d, tb + .5 + d), () => { rr(-225, -46, 450, 92, 30, 'rgba(14,12,20,.9)', '#ff3d5a', 5); txt(s, 0, 15, fit(s, 46, 400), '#fff', 0); }));
+      pop(540, 1290, prog(t, link - .1, link + .1), () => { const p = 1 + Math.sin(t * 11) * .04; ctx.scale(p, p); ctx.shadowColor = '#ffd23c'; ctx.shadowBlur = 50; rr(-440, -66, 880, 132, 66, '#ffd23c', '#11131c', 10); ctx.shadowBlur = 0; txt('ССЫЛКА В ПРОФИЛЕ', 0, 26, 76, '#11131c', 0); }); }
+  };
+  const cues = [{ t: a + .1, k: 'whoosh' }, { t: cnt, k: 'pop' }, { t: tp, k: 'coin' }, { t: N[0] - .65, k: 'riser' }, ...N.map(t => ({ t: t + .05, k: 'impact' })), { t: tb, k: 'whoosh' }, { t: tb + .35, k: 'pop' }, { t: tb + .5, k: 'pop' }, { t: link - .05, k: 'sparkle' }];
+  return { scene: scene_, ui, over: [a, b, ui], cues, a, b };
+}
 function choice(t, one, two, q0, s1, s2) {
   const q = t >= q0, pulse = i => q ? Math.max(0, Math.sin((t - q0) * 5 + i * Math.PI)) * .04 : 0;
   [['1', s1, '#ff3d5a', '#a50f30', one], ['2', s2, '#2f7bff', '#103f9e', two]].forEach(([n, s, a, b, ta], i) => pop(300 + i * 480, 1140, prog(t, ta - .05, ta + .22), () => { ctx.scale(1 + pulse(i), 1 + pulse(i)); const g = ctx.createLinearGradient(0, -160, 0, 160); g.addColorStop(0, a); g.addColorStop(1, b); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 30; rr(-222, -165, 444, 330, 44, g); ctx.shadowBlur = 0; rr(-222, -165, 444, 330, 44, null, '#fff', 9); txt(n, 0, 42, 200, '#fff', 9); txt(s, 0, 128, fit(s, 62, 390), '#fff', 0); }, (i ? 1 : -1) * .025));
@@ -105,7 +142,7 @@ function choice(t, one, two, q0, s1, s2) {
   if (q) pop(540, 1610, prog(t, q0 + .1, q0 + .35), () => { rr(-400, -56, 800, 112, 56, '#fff'); const s = ['1', '1', '2', '2'][Math.floor((t - q0) / .55) % 4]; txt('Твой комментарий:', -350, 17, 46, '#7b8190', 0, 'left', 800); txt(s, 175, 24, 68, '#11131c', 0, 'left'); if (Math.floor(t * 4) % 2) { ctx.fillStyle = '#2f7bff'; ctx.fillRect(228, -32, 6, 64); } ctx.beginPath(); ctx.arc(342, 0, 44, 0, 7); ctx.fillStyle = '#2f7bff'; ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(324, -22); ctx.lineTo(368, 0); ctx.lineTo(324, 22); ctx.lineTo(332, 0); ctx.fill(); });
 }
 // subtitles: *starred* words are yellow, other speakers get a name tag
-const CH = L.map(l => { let hot = false; const ws = l.text.split(' ').map(w => { const h = hot || w.startsWith('*'); if (w.startsWith('*')) hot = true; if (/\*[^\s]*$/.test(w.slice(1))) hot = false; return { w: w.replace(/\*/g, ''), h }; }); const out = []; let cur = []; const len = () => cur.map(q => q.w).join(' ').length; for (const w of ws) { if (cur.length && (len() + w.w.length > 19 || /[.!?:]$/.test(cur[cur.length - 1].w))) { out.push(cur); cur = []; } cur.push(w); } out.push(cur); const tot = ws.reduce((s, q) => s + q.w.length + 1, 0); let n = 0; return out.map(c => { const r = { v: l.v, w: c.map(q => { const o = { ...q, a: lerp(l.a, l.b, n / tot) }; n += q.w.length + 1; return o; }) }; r.a = r.w[0].a; r.b = lerp(l.a, l.b, Math.min(1, n / tot)); return r; }); });
+const CH = L.map(l => { let hot = false; const ws = l.text.split(' ').map(w => { const h = hot || w.startsWith('*'); if (w.startsWith('*')) hot = true; if (/\*[^\s]*$/.test(w.slice(1))) hot = false; return { w: w.replace(/\*/g, ''), h }; }); const out = []; let cur = []; const len = () => cur.map(q => q.w).join(' ').length; for (const w of ws) { if (cur.length && (len() + w.w.length > 19 || /[.!?:]$/.test(cur[cur.length - 1].w))) { out.push(cur); cur = []; } cur.push(w); } out.push(cur); const tot = ws.reduce((s, q) => s + q.w.length + 1, 0); let n = 0; return out.map(c => { const r = { v: l.v, w: c.map(q => { const o = { ...q, a: l.s ? ct(l, n) : lerp(l.a, l.b, n / tot) }; n += q.w.length + 1; return o; }) }; r.a = r.w[0].a; r.b = l.s ? ct(l, n) : lerp(l.a, l.b, Math.min(1, n / tot)); return r; }); });
 function subs(t) {
   let c; CH.forEach(q => q.forEach((r, j) => { if (t >= r.a - .03 && t < (j < q.length - 1 ? r.b : r.b + .25)) c = r; })); if (!c) return;
   const y = 1440, s = c.w.map(q => q.w).join(' '), z = fit(s, 76, 900); F(z); const sp = ctx.measureText(' ').width, tw = ctx.measureText(s).width, k = back(prog(t, c.a - .03, c.a + .12)); let x = W / 2 - tw / 2;

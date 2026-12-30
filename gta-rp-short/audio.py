@@ -43,7 +43,9 @@ def cuffs(d=.4):
     return o
 def dial(d=1.0): t = tt(d); return np.sin(2 * np.pi * 425 * t) * np.minimum(1, t / .02) * np.minimum(1, (d - t) / .02) * .25
 def choir(d=3): t = tt(d); return sum(np.sin(2 * np.pi * f * t + 3 * np.sin(t * 5 + i)) for i, f in enumerate((261.6, 329.6, 392, 523.3, 659.3))) * np.minimum(1, t / .5) * np.minimum(1, (d - t) / .9) * .07
-FX = dict(dial=dial, choir=choir, scratch=scratch, sneeze=sneeze, cuffs=cuffs, engine_far=lambda d: engine(d, True), engine=engine, siren=siren, screech=screech, crash=crash, boing=boing, thud=thud, birdies=birdies, sparkle=sparkle, coin=coin, whoosh=whoosh, stamp=stamp, pop=popp, splat=splat)
+def riser(d=.7): t = tt(d); return (flt(nz(d), 900, 9000) * .5 + sw(220, 1500, d) * .25) * (t / d) ** 2
+def impact(d=.9): t = tt(d); return sw(120, 32, d) * np.exp(-t * 5) * 1.3 + flt(nz(d), 300, 8000) * np.exp(-t * 9) * .5 + sum(np.sin(2 * np.pi * f * t) for f in (1046, 1318, 1568)) * np.exp(-t * 6) * .07
+FX = dict(riser=riser, impact=impact, dial=dial, choir=choir, scratch=scratch, sneeze=sneeze, cuffs=cuffs, engine_far=lambda d: engine(d, True), engine=engine, siren=siren, screech=screech, crash=crash, boing=boing, thud=thud, birdies=birdies, sparkle=sparkle, coin=coin, whoosh=whoosh, stamp=stamp, pop=popp, splat=splat)
 sfx = np.zeros(N)
 for c in J['cues']:
     fn = FX[c['k']]; g = {'engine': .4, 'engine_far': .6, 'crash': .75}.get(c['k'], .7) * c.get('g', 1); put(sfx, fn(c['d']) if 'd' in c else fn(), c['t'], g)
