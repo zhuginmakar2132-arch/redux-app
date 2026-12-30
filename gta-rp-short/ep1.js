@@ -1,5 +1,5 @@
 // «Типы игроков RP», серия 1 «Гонщик без тормозов»: scenes and overlays. Everything is a pure function of time.
-import { ST, GL, H, HIDE, L, W, at, back, bits, burst, cam, camera, car, clamp, composer, cop, cops, ctx, cv, dog, dogs, dream, drive, face, flash, focus, hemi, junk, lerp, mood, muscle, out3, petr, pop, pose, prog, puff, racer, renderer, rr, smooth, stand, subs, suitcase, tlight, toss, trash, txt, wipeLine } from './city.js';
+import { SIT, GL, H, HIDE, L, ST, W, at, back, bits, burst, cam, camera, car, clamp, composer, cop, cops, ctx, cv, dog, dogs, dream, drive, face, flash, focus, hemi, junk, lerp, mood, muscle, out3, petr, pop, pose, prog, puff, racer, renderer, rr, smooth, stand, subs, suitcase, tlight, toss, trash, txt, wipeLine } from './city.js';
 import { promo } from './director.js';
 
 // ---------- timeline ----------
