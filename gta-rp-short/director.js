@@ -105,7 +105,7 @@ MOODS.summer = { ...MOODS.day, top: '#0a63e6', mid: '#35a8ff', bot: '#bdf0ff', s
 const under = (() => { const g = G(), m = new THREE.MeshBasicMaterial({ map: paint(256, 256, q => { const r = q.createRadialGradient(128, 128, 20, 128, 128, 126); r.addColorStop(0, '#ff4fd0'); r.addColorStop(.55, '#7a2bff'); r.addColorStop(1, '#000'); q.fillStyle = '#000'; q.fillRect(0, 0, 256, 256); q.fillStyle = r; q.fillRect(0, 0, 256, 256); }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); const p = mesh(new THREE.PlaneGeometry(4.6, 7.4), m, 0, .03, 0, g, false); p.rotation.x = -Math.PI / 2; p.receiveShadow = false; HIDE.push({ g }); return g; })();
 const LOOK = { 'ЗАКАТ': ['eve', '#ff8a3d', '#ff3f7f'], 'НЕОН': ['neon', '#ff4fd0', '#6a35ff'], 'ЛЕТО': ['summer', '#23c4ff', '#1f7bff'] };
 export const tw = (i, w) => { const s = L[i].text.replace(/\*/g, ''), n = s.toLowerCase().indexOf(w.toLowerCase()); if (n < 0) throw Error('no word ' + w); return ct(L[i], n); };
-function phoneUI(x, y, sc, rot, scroll, tap) { // screen 516x776 in a 540x800 body
+export function phoneUI(x, y, sc, rot, scroll, tap) { // screen 516x776 in a 540x800 body
   ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 60; ctx.shadowOffsetY = 24; rr(-274, -404, 548, 808, 66, '#0b0b0f'); ctx.shadowColor = 'transparent'; rr(-272, -402, 544, 804, 64, null, '#8d93a3', 5);
   ctx.beginPath(); ctx.roundRect(-258, -388, 516, 776, 52); ctx.clip(); const k = 516 / 924, hh = 160 * k, nh = 120, win = 776 - hh - nh, sy = 206 + scroll * (1470 - win / k);
   ctx.drawImage(APP, 0, sy, 924, win / k, -258, -388 + hh, 516, win);
@@ -153,9 +153,9 @@ function subs(t) {
 
 // ---------- the episode ----------
 const usd = v => (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('ru-RU') + ' $';
-export function play({ ep, money, shots, over = [], bills = [], cues = [], music = {}, one, two, pick }) {
-  const S = shots.map(([i, f, fn]) => [f ? at(i, f) : i ? L[i].a - .1 : 0, fn]), n = L.length, T1 = at(n - 2, one), T2 = at(n - 2, two), Q = L[n - 1].a - .1;
-  window.CUES = [...S.slice(1).filter((_, i) => i % 2 === 0).map(([t]) => ({ t: t - .12, k: 'whoosh', g: .35 })), ...bills.flatMap(([t, , v]) => v < 0 ? [{ t, k: 'stamp' }, { t: t + .12, k: 'coin' }] : [{ t, k: 'sparkle' }]), ...cues, { t: T1, k: 'stamp' }, { t: T2, k: 'stamp' }, { t: Q + .1, k: 'whoosh' }, { t: at(n - 1, .3), k: 'pop' }, { t: at(n - 1, .4), k: 'pop' }];
+export function play({ ep, money, shots, over = [], bills = [], cues = [], music = {}, one, two, pick, plain }) {
+  const S = shots.map(([i, f, fn]) => [f ? at(i, f) : i ? L[i].a - .1 : 0, fn]), n = L.length, T1 = plain ? 1e3 : at(n - 2, one), T2 = plain ? 1e3 : at(n - 2, two), Q = plain ? 1e3 : L[n - 1].a - .1; // plain: no score, no question at the end
+  window.CUES = [...S.slice(1).filter((_, i) => i % 2 === 0).map(([t]) => ({ t: t - .12, k: 'whoosh', g: .35 })), ...bills.flatMap(([t, , v]) => v < 0 ? [{ t, k: 'stamp' }, { t: t + .12, k: 'coin' }] : [{ t, k: 'sparkle' }]), ...cues, { t: T1, k: 'stamp' }, { t: T2, k: 'stamp' }, { t: Q + .1, k: 'whoosh' }, { t: at(n - 1, .3), k: 'pop' }, { t: at(n - 1, .4), k: 'pop' }].filter(c => c.t < DUR);
   window.MUSIC = { start: .05, stop: T1 - 1.2, mute: [], hit: 0, tense: [], ...music };
   const cuts = window.CUTS = S.map(q => q[0]);
   window.renderAt = t => {
@@ -166,8 +166,9 @@ export function play({ ep, money, shots, over = [], bills = [], cues = [], music
     over.forEach(([a, b, fn]) => { if (t >= a && t < b) fn(t); });
     if (t >= Q) pop(540, 400, prog(t, Q + .1, Q + .35), () => { txt('РЕШАЕШЬ ТЫ', 0, -20, 112, '#ffd23c', 15); txt('от этого зависит серия ' + (ep + 1), 0, 46, 50, '#fff', 9); }, -.02);
     if (t >= T1 - .1) choice(t, T1, T2, Q, ...pick);
+    if (!plain) {
     let m = money; bills.forEach(([a, , v]) => m += v * smooth(prog(t, a + .1, a + .4))); const bump = Math.max(0, ...bills.map(([a]) => t > a + .1 ? Math.exp(-(t - a - .1) * 6) : 0)); m = Math.round(m);
-    rr(60, 150, 330, 84, 42, 'rgba(14,16,26,.94)'); txt('СЕРИЯ ' + ep, 225, 208, 46, '#fff', 0); ctx.save(); ctx.translate(850, 192); ctx.scale(1 + bump * .18, 1 + bump * .18); rr(-170, -42, 340, 84, 42, m < 0 ? 'rgba(150,18,38,.9)' : 'rgba(22,130,62,.92)', m < 0 ? '#ff6b78' : '#8af0a8', 5); txt(usd(m), 0, 17, 50, '#fff', 0); ctx.restore();
+    rr(60, 150, 330, 84, 42, 'rgba(14,16,26,.94)'); txt('СЕРИЯ ' + ep, 225, 208, 46, '#fff', 0); ctx.save(); ctx.translate(850, 192); ctx.scale(1 + bump * .18, 1 + bump * .18); rr(-170, -42, 340, 84, 42, m < 0 ? 'rgba(150,18,38,.9)' : 'rgba(22,130,62,.92)', m < 0 ? '#ff6b78' : '#8af0a8', 5); txt(usd(m), 0, 17, 50, '#fff', 0); ctx.restore(); }
     bills.forEach(([a, s, v, pre], i) => { const d = t - a, life = Math.min(1.25, (bills[i + 1] || [999])[0] - a), c = v < 0 ? '#d81f4a' : '#16823e'; if (s && d > 0 && d < life) { ctx.globalAlpha = 1 - prog(d, life - .1, life); pop(540, 440 - d * 26, d / .16, () => { rr(-360, -120, 720, 210, 30, 'rgba(255,253,242,.96)', c, 12); const h = (pre ?? (v < 0 ? 'ШТРАФ ' : '+')) + usd(v); txt(h, 0, -22, fit(h, 76, 660), c, 0); txt(s, 0, 54, fit(s, 54, 660), '#11131c', 0); }, i % 2 ? .05 : -.05); ctx.globalAlpha = 1; } });
     subs(t);
     ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(0, 0, W, 10); ctx.fillStyle = '#ffd23c'; ctx.fillRect(0, 0, W * t / DUR, 10);
