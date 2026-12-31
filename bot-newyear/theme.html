@@ -1,0 +1,60 @@
+<!-- NEWYEAR:START новогодняя тема, сама выключается после 14 января; удалить: python apply.py index.html --remove -->
+<style>
+html.ny{--bg:#0B1424;--sf:#15223A;--sf2:#1F3050;--line:#36496C;--tx:#F3F6FB;--mut:#9FB0CB;--red:#E0233C;--red2:#8C1424;--tape:#FFD66B;--pink:#FFA9B4;
+--cap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='16'%3E%3Cpath fill='%23fff' d='M0 0H120V6C114 6 113 11 107 11S99 6 93 7 85 15 78 15 70 7 63 7 55 11 49 11 42 6 36 6 28 13 21 13 13 7 8 7 4 6 0 6Z'/%3E%3C/svg%3E")}
+html.ny body{background:radial-gradient(120% 60% at 50% 0,#1B3158 0,#0B1424 70%) fixed}
+html.ny .web{opacity:.16}
+html.ny #v-cat{padding-top:58px}
+#nysnow{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+#nylights{position:absolute;left:0;top:0;width:100%;height:58px;z-index:2;pointer-events:none;overflow:hidden}
+#nylights .b{animation:nyb 1.8s ease-in-out infinite}
+#nylights .b2{animation-delay:-.6s}#nylights .b3{animation-delay:-1.2s}
+@keyframes nyb{0%,100%{opacity:1}50%{opacity:.35}}
+#nyc{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border-radius:16px;background:linear-gradient(100deg,#B3152E,#E0233C);color:#fff}
+#nyc svg{flex:none}
+#nyc small{display:block;font-size:13px;line-height:1.3;color:#FFE3E6}
+#nyc b{display:block;font-family:var(--hd);font-weight:700;font-size:20px;line-height:1.25;font-variant-numeric:tabular-nums}
+html.ny .tools button{position:relative}
+html.ny .tools button::before,html.ny .motd::before,html.ny .grid .art::after{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:var(--cap) 0 0/120px 14px repeat-x;z-index:3;pointer-events:none}
+html.ny .tools button::before{border-radius:12px 12px 0 0;height:9px;background-size:78px 9px}
+html.ny .tools button{height:46px;padding-top:6px}
+html.ny .motd{position:relative;padding-top:20px}
+html.ny .motd::before{border-radius:16px 16px 0 0}
+html.ny .grid .card:nth-child(even) .art::after{background-position:-47px 0}
+html.ny .nav{box-shadow:0 -1px 0 #2A3D60}
+html.ny .chips .chip[aria-pressed=true],html.ny .btn2[aria-pressed=true]{background:var(--red)}
+@media (prefers-reduced-motion:reduce){#nylights .b{animation:none}#nysnow{display:none}}
+</style>
+<script>
+(function(){try{
+  var now=new Date(),y=now.getMonth()===11?now.getFullYear()+1:now.getFullYear();
+  if(now>=new Date(y,0,15)||now<new Date(y-1,11,1))return;
+  var R=document.documentElement,NS="http://www.w3.org/2000/svg",cat=document.getElementById("v-cat");if(!cat)return;
+  R.classList.add("ny");
+  try{var tg=window.Telegram&&Telegram.WebApp;if(tg&&tg.setHeaderColor)tg.setHeaderColor("#1B3158");if(tg&&tg.setBackgroundColor)tg.setBackgroundColor("#0B1424")}catch(e){}
+  function s(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
+  // гирлянда: живёт внутри каталога и прокручивается вместе с ним
+  var col=["#FF4D5E","#FFD66B","#4FD18B","#5BB8FF"],n=6,w=560,g=s("svg",{id:"nylights",viewBox:"0 0 560 58",preserveAspectRatio:"xMidYMin slice","aria-hidden":"true"}),st=w/n,d="M0 2",i,j;
+  for(i=0;i<n;i++)d+="Q"+(st*(i+.5))+" 46 "+st*(i+1)+" 2";
+  s("path",{d:d,fill:"none",stroke:"#3E6B57","stroke-width":2.5},g);
+  for(i=0;i<n;i++)for(j=1;j<4;j++){var t=j/4,x=st*(i+t),yy=2+88*t*(1-t),c=col[(i*3+j)%4],b=s("g",{"class":"b b"+((i+j)%3+1)},g);
+    s("circle",{cx:x,cy:yy+11,r:12,fill:c,opacity:.22},b);s("rect",{x:x-2.5,y:yy-1,width:5,height:5,rx:1,fill:"#C9D4E6"},b);s("ellipse",{cx:x,cy:yy+11,rx:5,ry:7.5,fill:c},b)}
+  cat.insertBefore(g,cat.firstChild);
+  // отсчёт до полуночи
+  var box=document.createElement("div");box.id="nyc";box.innerHTML='<svg width="40" height="46" viewBox="0 0 40 46" aria-hidden="true"><path fill="#1F8A56" d="M20 5l9 12h-5l8 10h-6l9 12H5l9-12H8l8-10h-5z"/><path fill="#7A4A2A" d="M17 39h6v6h-6z"/><path fill="#FFD66B" d="M20 0l1.8 4 4.2.4-3.2 2.9 1 4.2L20 9.300l-3.800 2.200 1-4.200L14 4.400l4.200-.4z"/><circle cx="15" cy="23" r="2" fill="#FF6B7A"/><circle cx="24" cy="27" r="2" fill="#FFD66B"/><circle cx="14" cy="34" r="2" fill="#5BB8FF"/><circle cx="26" cy="35" r="2" fill="#FF6B7A"/></svg><span><small></small><b></b></span>';
+  cat.insertBefore(box,cat.querySelector(".search"));
+  var sm=box.querySelector("small"),bb=box.querySelector("b"),end=new Date(y,0,1),p=function(v){return(v<10?"0":"")+v};
+  function tick(){var l=Math.ceil((end-new Date())/1000);if(l<=0){sm.textContent="Удачи на дорогах Majestic!";bb.textContent="С Новым "+y+" годом!";return}
+    var D=Math.floor(l/86400);sm.textContent="До Нового "+y+" года";bb.textContent=(D?D+" д ":"")+p(Math.floor(l/3600)%24)+":"+p(Math.floor(l/60)%60)+":"+p(l%60);setTimeout(tick,1000)}
+  tick();
+  // снег: мало снежинок и 30 кадров в секунду, на паузе в фоне
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  var cv=document.createElement("canvas"),q=cv.getContext("2d"),W,H,F=[],last=0;cv.id="nysnow";cv.setAttribute("aria-hidden","true");document.body.appendChild(cv);
+  function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}size();addEventListener("resize",size);
+  for(i=0;i<42;i++)F.push({x:Math.random(),y:Math.random(),r:.8+Math.random()*2.2,v:.03+Math.random()*.05,a:Math.random()*6});
+  function draw(ts){requestAnimationFrame(draw);if(document.hidden||ts-last<33)return;var dt=Math.min(.1,(ts-last)/1000);last=ts;q.clearRect(0,0,W,H);q.fillStyle="#fff";
+    for(var k=0;k<F.length;k++){var f=F[k];f.y+=f.v*dt*(.6+f.r*.5);if(f.y>1.02){f.y=-.02;f.x=Math.random()}q.globalAlpha=.25+f.r*.16;q.beginPath();q.arc(f.x*W+Math.sin(ts/1400+f.a)*12,f.y*H,f.r,0,7);q.fill()}}
+  requestAnimationFrame(draw);
+}catch(e){}})();
+</script>
+<!-- NEWYEAR:END -->
