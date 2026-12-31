@@ -1,18 +1,26 @@
 <!-- NEWYEAR:START новогодняя тема, сама выключается после 14 января; удалить: python apply.py index.html --remove -->
 <style>
-html.ny{--bg:#0B1424;--sf:#15223A;--sf2:#1F3050;--line:#36496C;--tx:#F3F6FB;--mut:#9FB0CB;--red:#E0233C;--red2:#8C1424;--tape:#FFD66B;--pink:#FFA9B4;
+html.ny{--bg:#06170E;--sf:#0F2B1C;--sf2:#1A402B;--line:#326B49;--tx:#F4F8F1;--mut:#A9C7B4;--red:#DB2039;--red2:#8C1424;--tape:#FFD66B;--pink:#FFB3BC;
 --cap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='16'%3E%3Cpath fill='%23fff' d='M0 0H120V6C114 6 113 11 107 11S99 6 93 7 85 15 78 15 70 7 63 7 55 11 49 11 42 6 36 6 28 13 21 13 13 7 8 7 4 6 0 6Z'/%3E%3C/svg%3E")}
 html.ny body{background:transparent}
-html.ny .fx{background:radial-gradient(120% 60% at 50% 0,#1B3158 0,#0B1424 70%)}
+html.ny .fx{background:radial-gradient(120% 60% at 50% 0,#17482D 0,#06170E 72%)}
 html.ny .web{opacity:.16}
-html.ny #v-cat{padding-top:58px}
+html.ny #v-cat{padding-top:104px}
+html.ny .hero{text-align:center;margin-bottom:34px}
+html.ny .hero h1{font-size:24px;text-shadow:0 2px 6px rgba(0,30,14,.55)}
+html.ny .hero h1 span{color:var(--tape)}
+html.ny .hero p{color:#E2F2E6;text-shadow:0 1px 4px rgba(0,30,14,.6)}
+/* блоки расширяются книзу, как ветки */
+html.ny #v-cat>.search{width:84%;margin-left:auto;margin-right:auto}
+html.ny #v-cat>.motd:not([hidden]){width:93%;margin-left:auto;margin-right:auto}
+html.ny .tools button{box-shadow:0 3px 10px rgba(0,25,12,.45)}
 #nysnow{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
 html.ny:has(#v-create:not([hidden])) #nysnow{z-index:0}
-#nylights{position:absolute;left:0;top:0;width:100%;height:58px;z-index:2;pointer-events:none;overflow:hidden}
+#nylights{position:absolute;left:0;right:0;top:0;margin:0 auto;width:100%;max-width:440px;height:640px;z-index:-1;pointer-events:none;overflow:hidden}
 #nylights .b{animation:nyb 1.8s ease-in-out infinite}
 #nylights .b2{animation-delay:-.6s}#nylights .b3{animation-delay:-1.2s}
 @keyframes nyb{0%,100%{opacity:1}50%{opacity:.35}}
-#nyc{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border-radius:16px;background:linear-gradient(100deg,#B3152E,#E0233C);color:#fff}
+#nyc{display:flex;align-items:center;justify-content:center;gap:12px;width:70%;margin:0 auto 14px;padding:10px 12px;border-radius:16px;background:linear-gradient(100deg,#B3152E,#DB2039);color:#fff;box-shadow:0 3px 10px rgba(0,25,12,.45)}
 #nyc svg{flex:none}
 #nyc small{display:block;font-size:13px;line-height:1.3;color:#FFE3E6}
 #nyc b{display:block;font-family:var(--hd);font-weight:700;font-size:20px;line-height:1.25;font-variant-numeric:tabular-nums}
@@ -23,7 +31,7 @@ html.ny .tools button{height:46px;padding-top:6px}
 html.ny .motd{position:relative;padding-top:20px}
 html.ny .motd::before{border-radius:16px 16px 0 0}
 html.ny .grid .card:nth-child(even) .art::after{background-position:-47px 0}
-html.ny .nav{box-shadow:0 -1px 0 #2A3D60}
+html.ny .nav{box-shadow:0 -1px 0 #28573B}
 html.ny .chips .chip[aria-pressed=true],html.ny .btn2[aria-pressed=true]{background:var(--red)}
 @media (prefers-reduced-motion:reduce){#nylights .b{animation:none}#nysnow{display:none}}
 </style>
@@ -33,15 +41,21 @@ html.ny .chips .chip[aria-pressed=true],html.ny .btn2[aria-pressed=true]{backgro
   if(now>=new Date(y,0,15)||now<new Date(y-1,11,1))return;
   var R=document.documentElement,NS="http://www.w3.org/2000/svg",cat=document.getElementById("v-cat");if(!cat)return;
   R.classList.add("ny");
-  try{var tg=window.Telegram&&Telegram.WebApp;if(tg&&tg.setHeaderColor)tg.setHeaderColor("#1B3158");if(tg&&tg.setBackgroundColor)tg.setBackgroundColor("#0B1424")}catch(e){}
+  try{var tg=window.Telegram&&Telegram.WebApp;if(tg&&tg.setHeaderColor)tg.setHeaderColor("#17482D");if(tg&&tg.setBackgroundColor)tg.setBackgroundColor("#06170E")}catch(e){}
   function s(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
-  // гирлянда: живёт внутри каталога и прокручивается вместе с ним
-  var col=["#FF4D5E","#FFD66B","#4FD18B","#5BB8FF"],n=6,w=560,g=s("svg",{id:"nylights",viewBox:"0 0 560 58",preserveAspectRatio:"xMidYMin slice","aria-hidden":"true"}),st=w/n,d="M0 2",i,j;
-  for(i=0;i<n;i++)d+="Q"+(st*(i+.5))+" 46 "+st*(i+1)+" 2";
-  s("path",{d:d,fill:"none",stroke:"#3E6B57","stroke-width":2.5},g);
-  for(i=0;i<n;i++)for(j=1;j<4;j++){var t=j/4,x=st*(i+t),yy=2+88*t*(1-t),c=col[(i*3+j)%4],b=s("g",{"class":"b b"+((i+j)%3+1)},g);
-    s("circle",{cx:x,cy:yy+11,r:12,fill:c,opacity:.22},b);s("rect",{x:x-2.5,y:yy-1,width:5,height:5,rx:1,fill:"#C9D4E6"},b);s("ellipse",{cx:x,cy:yy+11,rx:5,ry:7.5,fill:c},b)}
-  cat.insertBefore(g,cat.firstChild);
+  // ёлка за верхом каталога: ярусы, снег на ветках, гирлянда, звезда; прокручивается вместе с ним
+  var col=["#FF4D5E","#FFD66B","#6FE3A1","#6CC4FF","#FF9F43"],g=s("svg",{id:"nylights",viewBox:"0 0 440 640",preserveAspectRatio:"xMidYMin slice","aria-hidden":"true"}),i,j;
+  var T=[[26,204,182],[130,318,206],[232,430,218],[356,574,232]],G=["#2E9A5B","#25864D","#1D7241","#175F36"];
+  s("path",{d:"M196 560h48v56h-48z",fill:"#5E3A22"},g);
+  for(i=3;i>=0;i--){var a=T[i][0],b=T[i][1],w=T[i][2],n=7+i*2,d="M220 "+a+"Q"+(220+w*.42)+" "+(a+(b-a)*.62)+" "+(220+w)+" "+b,e="",st=2*w/n,m;
+    for(j=0;j<n;j++){m=220+w-st*j;d+="Q"+(m-st/2)+" "+(b+24)+" "+(m-st)+" "+(b-(j===n-1?0:2))}
+    d+="Q"+(220-w*.42)+" "+(a+(b-a)*.62)+" 220 "+a+"Z";s("path",{d:d,fill:"#04140B",opacity:.35,transform:"translate(0 7)"},g);s("path",{d:d,fill:G[i]},g);
+    for(j=0;j<n;j++){m=220+w-st*j;e+="M"+(m-st*.16)+" "+(b+6)+"Q"+(m-st/2)+" "+(b+20)+" "+(m-st*.84)+" "+(b+6)}
+    s("path",{d:e,fill:"none",stroke:"#fff","stroke-width":5,"stroke-linecap":"round",opacity:.92},g);
+    for(j=0;j<=n;j++){m=220+w-st*j;var c=col[(i*2+j)%5],l=s("g",{"class":"b b"+((i+j)%3+1)},g);s("circle",{cx:m,cy:b+6,r:13,fill:c,opacity:.28},l);s("circle",{cx:m,cy:b+6,r:6.5,fill:c},l);s("circle",{cx:m-2,cy:b+4,r:1.8,fill:"#fff",opacity:.8},l)}}
+  var star=s("g",{"class":"b"},g);s("circle",{cx:220,cy:34,r:34,fill:"#FFD66B",opacity:.22},star);
+  s("path",{d:"M220 6l8 17.500 19 2.200-14 13 3.700 18.800L220 48.200l-16.700 9.300 3.700-18.800-14-13 19-2.200z",fill:"#FFD66B",stroke:"#FFF3C4","stroke-width":1.5,"stroke-linejoin":"round"},g);
+  cat.style.position="relative";cat.insertBefore(g,cat.firstChild);
   // отсчёт до полуночи
   var box=document.createElement("div");box.id="nyc";box.innerHTML='<svg width="40" height="46" viewBox="0 0 40 46" aria-hidden="true"><path fill="#1F8A56" d="M20 5l9 12h-5l8 10h-6l9 12H5l9-12H8l8-10h-5z"/><path fill="#7A4A2A" d="M17 39h6v6h-6z"/><path fill="#FFD66B" d="M20 0l1.8 4 4.2.4-3.2 2.9 1 4.2L20 9.300l-3.800 2.200 1-4.200L14 4.400l4.200-.4z"/><circle cx="15" cy="23" r="2" fill="#FF6B7A"/><circle cx="24" cy="27" r="2" fill="#FFD66B"/><circle cx="14" cy="34" r="2" fill="#5BB8FF"/><circle cx="26" cy="35" r="2" fill="#FF6B7A"/></svg><span><small></small><b></b></span>';
   cat.insertBefore(box,cat.querySelector(".search"));
