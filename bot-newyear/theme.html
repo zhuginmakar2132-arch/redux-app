@@ -2,10 +2,12 @@
 <style>
 html.ny{--bg:#0B1424;--sf:#15223A;--sf2:#1F3050;--line:#36496C;--tx:#F3F6FB;--mut:#9FB0CB;--red:#E0233C;--red2:#8C1424;--tape:#FFD66B;--pink:#FFA9B4;
 --cap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='16'%3E%3Cpath fill='%23fff' d='M0 0H120V6C114 6 113 11 107 11S99 6 93 7 85 15 78 15 70 7 63 7 55 11 49 11 42 6 36 6 28 13 21 13 13 7 8 7 4 6 0 6Z'/%3E%3C/svg%3E")}
-html.ny body{background:radial-gradient(120% 60% at 50% 0,#1B3158 0,#0B1424 70%) fixed}
+html.ny body{background:transparent}
+html.ny .fx{background:radial-gradient(120% 60% at 50% 0,#1B3158 0,#0B1424 70%)}
 html.ny .web{opacity:.16}
 html.ny #v-cat{padding-top:58px}
 #nysnow{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+html.ny:has(#v-create:not([hidden])) #nysnow{z-index:0}
 #nylights{position:absolute;left:0;top:0;width:100%;height:58px;z-index:2;pointer-events:none;overflow:hidden}
 #nylights .b{animation:nyb 1.8s ease-in-out infinite}
 #nylights .b2{animation-delay:-.6s}#nylights .b3{animation-delay:-1.2s}
