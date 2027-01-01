@@ -10,8 +10,9 @@ export const judge = H2({ skin: '#dfa680', hair: '#f1efe8', shirt: '#1d1b22', pa
 export const friend = H2({ skin: '#f3c9a5', hair: '#d98a2b', shirt: '#8d4fc2', pants: '#3a3f4b', hat: '#35d45a' });
 export const admin = H2({ skin: '#f1c7a0', hair: '#fff1c4', shirt: '#ffffff', jacket: '#ffc928', pants: '#f4f4f4', tie: '#ff3d5a', shoes: '#ffc928' });
 export const boss = H2({ skin: '#c98d62', hair: '#17130f', shirt: '#15161b', jacket: '#2a2c35', pants: '#121318', tie: '#d81f3a', hat: '#101116', glasses: true, shoes: '#0b0b0d' });
+export const vika = H2({ skin: '#f6cba6', hair: '#d8432f', shirt: '#1fb5a8', pants: '#2d3550', shoes: '#ffffff' }); box(.64, .62, .16, '#d8432f', 0, .14, -.27, vika.head); for (const s of [-1, 1]) box(.07, .5, .3, '#d8432f', s * .33, .22, -.12, vika.head);
 export const foes = [...Array(21)].map((_, i) => H2({ skin: ['#f1bd94', '#b97a50', '#7d4f33'][i % 3], hair: ['#2a1b12', '#c08a3e', '#5c3a22'][i % 3], shirt: '#7a2bbd', pants: ['#2b2140', '#39404d'][i % 2], ...(i % 4 === 1 ? { hat: '#4a1880' } : {}), ...(i % 5 === 2 ? { glasses: true } : {}) }));
-const WHO = { P: ['ПЁТР', '#ff9a3d', petr], C: ['КОП', '#6fa8ff', cop], L: ['АДВОКАТ', '#ffd23c', lawyer], R: ['ГОНЩИК', '#ff5a73', racer], J: ['СУДЬЯ', '#d9d3ff', judge], F: ['ДРУГ АДМИНА', '#7dea92', friend], A: ['АДМИН', '#ffdf6b', admin], B: ['БОСС', '#ff7d7d', boss] };
+const WHO = { P: ['ПЁТР', '#ff9a3d', petr], C: ['КОП', '#6fa8ff', cop], L: ['АДВОКАТ', '#ffd23c', lawyer], R: ['ГОНЩИК', '#ff5a73', racer], J: ['СУДЬЯ', '#d9d3ff', judge], F: ['ДРУГ АДМИНА', '#7dea92', friend], A: ['АДМИН', '#ffdf6b', admin], V: ['ВИКА', '#5fe3d6', vika], B: ['БОСС', '#ff7d7d', boss] };
 
 // ---------- moods ----------
 Object.assign(MOODS, {
@@ -24,16 +25,16 @@ Object.assign(MOODS, {
 });
 
 // ---------- rooms, built far from the avenue ----------
-const paint = (w, h, fn, rep) => { const c = mk(w, h); fn(c.getContext('2d')); return tex(c, rep); };
+export const paint = (w, h, fn, rep) => { const c = mk(w, h); fn(c.getContext('2d')); return tex(c, rep); };
 export const sign = (s, w, h, bg, fg, px = 110) => mat('#fff', { map: paint(1024, Math.round(1024 * h / w), g => { const Hh = Math.round(1024 * h / w); g.fillStyle = bg; g.fillRect(0, 0, 1024, Hh); g.strokeStyle = fg; g.lineWidth = 14; g.strokeRect(20, 20, 984, Hh - 40); g.fillStyle = fg; g.font = `900 ${px}px Rubik`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, 512, Hh / 2 + 6); }) });
-function room(x, wall, floor, hw = 4.6, back_ = -4) {
+export function room(x, wall, floor, hw = 4.6, back_ = -4) {
   const g = G(); g.position.set(x, 0, 0); const wm = mat('#fff', { map: wall }), fm = mat('#fff', { map: floor, roughness: .5 });
   box(hw * 2, 9, .3, wm, 0, 4.5, back_, g, false); for (const s of [-1, 1]) box(.3, 9, 16, wm, s * hw, 4.5, back_ + 8, g, false);
   mesh(new THREE.PlaneGeometry(hw * 2, 18), fm, 0, .02, back_ + 9, g, false).rotation.x = -Math.PI / 2; HIDE.push({ g }); return g;
 }
 const wood = (a, b) => paint(512, 512, g => { g.fillStyle = a; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 4; i++) { g.fillStyle = b; g.fillRect(i * 128, 0, 6, 512); g.strokeStyle = b; g.lineWidth = 5; g.strokeRect(i * 128 + 22, 30, 88, 200); g.strokeRect(i * 128 + 22, 270, 88, 210); } });
-const planks = (a, b) => paint(512, 512, g => { g.fillStyle = a; g.fillRect(0, 0, 512, 512); g.fillStyle = b; for (let i = 0; i < 8; i++) { g.fillRect(i * 64, 0, 3, 512); g.fillRect(i * 64, rnd(i, 4) * 480, 64, 3); } });
-const bricks = paint(512, 512, g => { g.fillStyle = '#59606e'; g.fillRect(0, 0, 512, 512); for (let y = 0; y < 8; y++) for (let x = -1; x < 5; x++) { const v = 118 + rnd(x, y) * 26; g.fillStyle = `rgb(${v},${v + 6},${v + 18})`; g.fillRect(x * 128 + (y % 2) * 64 + 4, y * 64 + 4, 120, 56); } });
+export const planks = (a, b) => paint(512, 512, g => { g.fillStyle = a; g.fillRect(0, 0, 512, 512); g.fillStyle = b; for (let i = 0; i < 8; i++) { g.fillRect(i * 64, 0, 3, 512); g.fillRect(i * 64, rnd(i, 4) * 480, 64, 3); } });
+export const bricks = paint(512, 512, g => { g.fillStyle = '#59606e'; g.fillRect(0, 0, 512, 512); for (let y = 0; y < 8; y++) for (let x = -1; x < 5; x++) { const v = 118 + rnd(x, y) * 26; g.fillStyle = `rgb(${v},${v + 6},${v + 18})`; g.fillRect(x * 128 + (y % 2) * 64 + 4, y * 64 + 4, 120, 56); } });
 export const CX = 600, JX = 700, BX = 800;
 export const court = room(CX, wood('#a9703f', '#7d4d28'), planks('#c99a63', '#a87b48'));
 box(3.6, 1.5, 1, '#7a4a27', 0, .75, -1.6, court); box(3.8, .14, 1.2, '#94602f', 0, 1.55, -1.6, court); box(3, .7, 1.2, '#6b4022', 0, .35, -2.7, court);
@@ -91,7 +92,7 @@ export function wipe(t, a, m0, m1, draw) { // left to right change of the graphi
 }
 
 // ---------- overlays: each is [from, to, draw(t, progress)] ----------
-const fit = (s, px, w) => { F(px); const q = ctx.measureText(s).width; return q > w ? Math.floor(px * w / q) : px; };
+export const fit = (s, px, w) => { F(px); const q = ctx.measureText(s).width; return q > w ? Math.floor(px * w / q) : px; };
 export const title = (i, n, s, col = '#24407e') => [L[i].a - .1, L[i].b - .1, t => pop(540, 400, prog(t, L[i].a, L[i].a + .25), () => { rr(-430, -112, 860, 204, 36, col, '#fff', 9); txt('ТИП №' + n, 0, -34, 56, '#ffd23c', 0); txt(s, 0, 48, fit(s, 80, 790), '#fff', 0); }, -.025)];
 export const word = (s, a, b, col = '#ffd23c', px = 124, rot = -.04, y = 420) => [a, b, t => pop(540, y, prog(t, a, a + .2), () => txt(s, 0, 0, fit(s, px, 940), col, 16), rot)];
 export const tag = (s, a, b, bg = '#2f7bff', y = 400) => [a, b, t => pop(540, y, prog(t, a, a + .2), () => { const p = fit(s, 80, 820), w = ctx.measureText(s).width * (p / 80 === 1 ? 1 : p / 80) + 90; rr(-w / 2, -76, w, 126, 40, bg, '#fff', 9); txt(s, 0, 16, p, '#fff', 0); }, -.02)];
@@ -103,7 +104,7 @@ const APP = new Image(); APP.src = 'brand/app.jpg'; await APP.decode();
 MOODS.neon = { ...MOODS.night, top: '#12083a', mid: '#5a1f9e', bot: '#ff3fa4', sun: '#ff9ae0', hs: '#c9a8ff', hg: '#a03f9a', hi: 3, I: 2.2, win: 1.5, ex: 1.25, bl: .42 };
 MOODS.summer = { ...MOODS.day, top: '#0a63e6', mid: '#35a8ff', bot: '#bdf0ff', sun: '#ffe7ae', I: 4.2, hs: '#dff1ff', ex: 1.35, fog: '#a8e0fb', bl: .2 };
 const under = (() => { const g = G(), m = new THREE.MeshBasicMaterial({ map: paint(256, 256, q => { const r = q.createRadialGradient(128, 128, 20, 128, 128, 126); r.addColorStop(0, '#ff4fd0'); r.addColorStop(.55, '#7a2bff'); r.addColorStop(1, '#000'); q.fillStyle = '#000'; q.fillRect(0, 0, 256, 256); q.fillStyle = r; q.fillRect(0, 0, 256, 256); }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); const p = mesh(new THREE.PlaneGeometry(4.6, 7.4), m, 0, .03, 0, g, false); p.rotation.x = -Math.PI / 2; p.receiveShadow = false; HIDE.push({ g }); return g; })();
-const LOOK = { 'ЗАКАТ': ['eve', '#ff8a3d', '#ff3f7f'], 'НЕОН': ['neon', '#ff4fd0', '#6a35ff'], 'ЛЕТО': ['summer', '#23c4ff', '#1f7bff'] };
+export const LOOK = { 'ЗАКАТ': ['eve', '#ff8a3d', '#ff3f7f'], 'НЕОН': ['neon', '#ff4fd0', '#6a35ff'], 'ЛЕТО': ['summer', '#23c4ff', '#1f7bff'] };
 export const tw = (i, w) => { const s = L[i].text.replace(/\*/g, ''), n = s.toLowerCase().indexOf(w.toLowerCase()); if (n < 0) throw Error('no word ' + w); return ct(L[i], n); };
 export function phoneUI(x, y, sc, rot, scroll, tap) { // screen 516x776 in a 540x800 body
   ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 60; ctx.shadowOffsetY = 24; rr(-274, -404, 548, 808, 66, '#0b0b0f'); ctx.shadowColor = 'transparent'; rr(-272, -402, 544, 804, 64, null, '#8d93a3', 5);
@@ -153,7 +154,7 @@ function subs(t) {
 
 // ---------- the episode ----------
 const usd = v => (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('ru-RU') + ' $';
-export function play({ ep, money, shots, over = [], bills = [], cues = [], music = {}, one, two, pick, plain }) {
+export function play({ ep, money, shots, over = [], bills = [], cues = [], music = {}, one, two, pick, plain, label, ask = ['РЕШАЕШЬ ТЫ', 'от этого зависит серия ' + (ep + 1)] }) {
   const S = shots.map(([i, f, fn]) => [f ? at(i, f) : i ? L[i].a - .1 : 0, fn]), n = L.length, T1 = plain ? 1e3 : at(n - 2, one), T2 = plain ? 1e3 : at(n - 2, two), Q = plain ? 1e3 : L[n - 1].a - .1; // plain: no score, no question at the end
   window.CUES = [...S.slice(1).filter((_, i) => i % 2 === 0).map(([t]) => ({ t: t - .12, k: 'whoosh', g: .35 })), ...bills.flatMap(([t, , v]) => v < 0 ? [{ t, k: 'stamp' }, { t: t + .12, k: 'coin' }] : [{ t, k: 'sparkle' }]), ...cues, { t: T1, k: 'stamp' }, { t: T2, k: 'stamp' }, { t: Q + .1, k: 'whoosh' }, { t: at(n - 1, .3), k: 'pop' }, { t: at(n - 1, .4), k: 'pop' }].filter(c => c.t < DUR);
   window.MUSIC = { start: .05, stop: T1 - 1.2, mute: [], hit: 0, tense: [], ...music };
@@ -164,12 +165,13 @@ export function play({ ep, money, shots, over = [], bills = [], cues = [], music
     if (!S[i][1](t, shotD, shotK)) show();
     const g = ctx.createLinearGradient(0, 0, 0, 360); g.addColorStop(0, 'rgba(5,8,20,.45)'); g.addColorStop(1, 'rgba(5,8,20,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, 360);
     over.forEach(([a, b, fn]) => { if (t >= a && t < b) fn(t); });
-    if (t >= Q) pop(540, 400, prog(t, Q + .1, Q + .35), () => { txt('РЕШАЕШЬ ТЫ', 0, -20, 112, '#ffd23c', 15); txt('от этого зависит серия ' + (ep + 1), 0, 46, 50, '#fff', 9); }, -.02);
+    if (t >= Q) pop(540, 400, prog(t, Q + .1, Q + .35), () => { txt(ask[0], 0, -20, fit(ask[0], 112, 940), '#ffd23c', 15); txt(ask[1], 0, 46, 50, '#fff', 9); }, -.02);
     if (t >= T1 - .1) choice(t, T1, T2, Q, ...pick);
     if (!plain) {
     let m = money; bills.forEach(([a, , v]) => m += v * smooth(prog(t, a + .1, a + .4))); const bump = Math.max(0, ...bills.map(([a]) => t > a + .1 ? Math.exp(-(t - a - .1) * 6) : 0)); m = Math.round(m);
-    rr(60, 150, 330, 84, 42, 'rgba(14,16,26,.94)'); txt('СЕРИЯ ' + ep, 225, 208, 46, '#fff', 0); ctx.save(); ctx.translate(850, 192); ctx.scale(1 + bump * .18, 1 + bump * .18); rr(-170, -42, 340, 84, 42, m < 0 ? 'rgba(150,18,38,.9)' : 'rgba(22,130,62,.92)', m < 0 ? '#ff6b78' : '#8af0a8', 5); txt(usd(m), 0, 17, 50, '#fff', 0); ctx.restore(); }
+    rr(60, 150, 330, 84, 42, 'rgba(14,16,26,.94)'); txt('СЕРИЯ ' + ep, 225, 208, 46, '#fff', 0); if (!label) { ctx.save(); ctx.translate(850, 192); ctx.scale(1 + bump * .18, 1 + bump * .18); rr(-170, -42, 340, 84, 42, m < 0 ? 'rgba(150,18,38,.9)' : 'rgba(22,130,62,.92)', m < 0 ? '#ff6b78' : '#8af0a8', 5); txt(usd(m), 0, 17, 50, '#fff', 0); ctx.restore(); } }
     bills.forEach(([a, s, v, pre], i) => { const d = t - a, life = Math.min(1.25, (bills[i + 1] || [999])[0] - a), c = v < 0 ? '#d81f4a' : '#16823e'; if (s && d > 0 && d < life) { ctx.globalAlpha = 1 - prog(d, life - .1, life); pop(540, 440 - d * 26, d / .16, () => { rr(-360, -120, 720, 210, 30, 'rgba(255,253,242,.96)', c, 12); const h = (pre ?? (v < 0 ? 'ШТРАФ ' : '+')) + usd(v); txt(h, 0, -22, fit(h, 76, 660), c, 0); txt(s, 0, 54, fit(s, 54, 660), '#11131c', 0); }, i % 2 ? .05 : -.05); ctx.globalAlpha = 1; } });
+    if (label) { rr(60, 150, 400, 84, 42, 'rgba(14,16,26,.94)'); txt(label, 260, 208, 44, '#fff', 0); }
     subs(t);
     ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(0, 0, W, 10); ctx.fillStyle = '#ffd23c'; ctx.fillRect(0, 0, W * t / DUR, 10);
   };
