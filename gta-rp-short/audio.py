@@ -13,7 +13,7 @@ sw = lambda f0, f1, d: np.sin(2 * np.pi * np.cumsum(np.geomspace(f0, f1, int(d *
 def put(b, x, t, g=1.):
     i = max(0, int(t * SR)); j = min(len(b), i + len(x))
     if j > i: b[i:j] += x[:j - i] * g
-def engine(d, far=False):
+def engine(d=1.9, far=False):
     t = tt(d); f = (55 + 45 * np.minimum(1, t / d)) if far else 82 + 14 * np.sin(t * 2.1) + 6 * np.sin(t * 5.3); ph = np.cumsum(f) / SR
     x = flt((ph % 1 - .5) + .6 * ((ph * 1.5) % 1 - .5) + nz(d)[:len(t)] * .25, 60, 900)
     return x * (np.minimum(1, (t / d) ** 2 + .05) if far else np.minimum(1, t / .2) * np.minimum(1, (d - t) / .25)) * .55
@@ -34,7 +34,7 @@ def whoosh(d=.45): t = tt(d); return flt(nz(d), 400, 4500) * np.sin(np.pi * t / 
 def stamp(d=.3): t = tt(d); return sw(210, 60, d) * np.exp(-t * 15) + flt(nz(d), 800, 5000) * np.exp(-t * 50) * .6
 def popp(d=.12): t = tt(d); return sw(380, 950, d) * np.exp(-t * 22) * .6
 def splat(d=.35): t = tt(d); return flt(nz(d), 200, 1600) * np.exp(-t * 14) * (.6 + .4 * np.sin(t * 190))
-def siren(d): t = tt(d); x = np.sin(2 * np.pi * np.cumsum(820 + 330 * np.sin(2 * np.pi * 1.6 * t)) / SR); return flt(np.tanh(x * 2), 400, 3200) * np.minimum(1, t / .6) * np.minimum(1, (d - t) / .8) * .24
+def siren(d=2.6): t = tt(d); x = np.sin(2 * np.pi * np.cumsum(820 + 330 * np.sin(2 * np.pi * 1.6 * t)) / SR); return flt(np.tanh(x * 2), 400, 3200) * np.minimum(1, t / .6) * np.minimum(1, (d - t) / .8) * .24
 def scratch(d=.5): t = tt(d); return flt(nz(d), 500, 4000) * (.5 + .5 * np.sin(2 * np.pi * np.cumsum(26 - 34 * t) / SR)) * np.exp(-t * 4) * 1.1
 def sneeze(d=.5): t = tt(d); return flt(nz(d), 700, 6000) * np.exp(-((t - .12) / .07) ** 2) * 1.6 + sw(520, 180, d) * np.exp(-((t - .1) / .06) ** 2) * .7
 def cuffs(d=.4):
@@ -45,7 +45,7 @@ def dial(d=1.0): t = tt(d); return np.sin(2 * np.pi * 425 * t) * np.minimum(1, t
 def choir(d=3): t = tt(d); return sum(np.sin(2 * np.pi * f * t + 3 * np.sin(t * 5 + i)) for i, f in enumerate((261.6, 329.6, 392, 523.3, 659.3))) * np.minimum(1, t / .5) * np.minimum(1, (d - t) / .9) * .07
 def riser(d=.7): t = tt(d); return (flt(nz(d), 900, 9000) * .5 + sw(220, 1500, d) * .25) * (t / d) ** 2
 def impact(d=.9): t = tt(d); return sw(120, 32, d) * np.exp(-t * 5) * 1.3 + flt(nz(d), 300, 8000) * np.exp(-t * 9) * .5 + sum(np.sin(2 * np.pi * f * t) for f in (1046, 1318, 1568)) * np.exp(-t * 6) * .07
-FX = dict(riser=riser, impact=impact, dial=dial, choir=choir, scratch=scratch, sneeze=sneeze, cuffs=cuffs, engine_far=lambda d: engine(d, True), engine=engine, siren=siren, screech=screech, crash=crash, boing=boing, thud=thud, birdies=birdies, sparkle=sparkle, coin=coin, whoosh=whoosh, stamp=stamp, pop=popp, splat=splat)
+FX = dict(riser=riser, impact=impact, dial=dial, choir=choir, scratch=scratch, sneeze=sneeze, cuffs=cuffs, engine_far=lambda d=1.9: engine(d, True), engine=engine, siren=siren, screech=screech, crash=crash, boing=boing, thud=thud, birdies=birdies, sparkle=sparkle, coin=coin, whoosh=whoosh, stamp=stamp, pop=popp, splat=splat)
 sfx = np.zeros(N)
 for c in J['cues']:
     fn = FX[c['k']]; g = {'engine': .4, 'engine_far': .6, 'crash': .75}.get(c['k'], .7) * c.get('g', 1); put(sfx, fn(c['d']) if 'd' in c else fn(), c['t'], g)
@@ -56,7 +56,7 @@ def snare(): t = tt(.2); return flt(nz(.2), 900, 7000) * np.exp(-t * 20) * .8 + 
 def hat(): t = tt(.05); return flt(nz(.05), 7000) * np.exp(-t * 90) * .4
 def bass(m, d): t = tt(d); p = m2f(m) * t; return flt((p % 1 - .5) + .5 * np.sin(2 * np.pi * p), None, 520) * np.exp(-t * 4) * np.minimum(1, (d - t) / .02) * .9
 def pluck(m, d=.35): t = tt(d); return flt(np.sign(np.sin(2 * np.pi * m2f(m) * t)) * .3, None, 2600) * np.exp(-t * 11)
-mus = np.zeros(N); st = 60 / 116 / 4; M = J['music']; hit = M['hit']; mute = M['mute'] if not M['mute'] or isinstance(M['mute'][0], list) else [M['mute']]; tense = M.get('tense', []); long = 'tense' in M; stop = M['stop']
+mus = np.zeros(N); st = 60 / 116 / 4; M = J['music']; hit = M['hit']; mute = M['mute'] if not M['mute'] or isinstance(M['mute'][0], list) else [M['mute']]; tense = M.get('tense', []); long = 'tense' in M; stop = M.get('stop', DUR - 6)
 ROOT = [33, 33, 29, 31]; CH = [[57, 60, 64], [57, 60, 64], [53, 57, 60], [55, 59, 62]]
 ROOT2 = [29, 31, 33, 28]; CH2 = [[53, 57, 60], [55, 59, 62], [57, 60, 64], [52, 56, 59]]  # second half of every 16 bars in the long episodes
 LEAD = [76, None, 74, 72, None, 69, 72, None, 74, None, 76, 79, None, 76, 74, None]
