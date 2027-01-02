@@ -38,7 +38,7 @@ def main():
             if not run(): break
             time.sleep(.5)
         else: return 'OBS did not close, nothing changed'
-    shutil.copyfile(os.path.join(HERE, 'banners.webm'), os.path.join(dst, 'banners.webm'))
+    for f in ('banners.webm', 'chat.html', 'chat_settings.js'): shutil.copyfile(os.path.join(HERE, f), os.path.join(dst, f))
     for f in (col, ini): shutil.copyfile(f, f + '.before-video')
     d = json.load(open(col, encoding='utf-8-sig')); n = patch(d, json.load(open(os.path.join(HERE, 'banners.json'), encoding='utf-8')))
     with open(col + '.new', 'w', encoding='utf-8') as f: json.dump(d, f, ensure_ascii=False)
