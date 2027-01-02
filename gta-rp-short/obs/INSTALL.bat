@@ -28,6 +28,8 @@ if not exist "%DST%\chat_settings.js" copy /y "%SRC%\chat_settings.js" "%DST%\ch
 if errorlevel 1 goto fail
 copy /y "%SRC%\bg.mp4" "%DST%\bg.mp4" >nul
 if errorlevel 1 goto fail
+copy /y "%SRC%\banners.webm" "%DST%\banners.webm" >nul
+if errorlevel 1 goto fail
 if not exist "%CFG%\scenes" mkdir "%CFG%\scenes"
 if not exist "%CFG%\profiles\WILDEZ" mkdir "%CFG%\profiles\WILDEZ"
 if exist "%CFG%\scenes\WILDEZ.json" copy /y "%CFG%\scenes\WILDEZ.json" "%CFG%\scenes\WILDEZ.json.old" >nul

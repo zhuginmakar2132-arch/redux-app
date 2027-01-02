@@ -30,15 +30,14 @@ CSS = 'body { background-color: rgba(0, 0, 0, 0); margin: 0px auto; overflow: hi
 def s(id, name, settings, **k): return {'id': id, 'versioned_id': id, 'name': name, 'settings': settings, 'mixers': 255 if k.get('audio') else 0, 'sync': 0, 'flags': 0, 'volume': k.get('volume', 1.0), 'balance': .5, 'enabled': True, 'muted': k.get('muted', False), 'monitoring_type': 0, 'hotkeys': {}, 'filters': k.get('filters', [])}
 web = lambda name, f, w, h: s('browser_source', name, {'is_local_file': True, 'local_file': f'{DIR}/{f}', 'width': w, 'height': h, 'fps_custom': True, 'fps': 60, 'shutdown': False, 'restart_when_active': False, 'css': CSS})
 def scene(name, items):
-    return s('scene', name, {'custom_size': False, 'id_counter': len(items), 'items': [{'name': n, 'id': i + 1, 'visible': v, 'locked': False, 'rot': 0.0, 'pos': {'x': float(x), 'y': float(y)}, 'scale': {'x': 1.0, 'y': 1.0}, 'align': 5, 'bounds_type': 2 if full else 0, 'bounds_align': 0, 'bounds': {'x': 1920.0 if full else 0.0, 'y': 1080.0 if full else 0.0}, 'crop_left': 0, 'crop_top': 0, 'crop_right': 0, 'crop_bottom': 0, 'scale_filter': 'disable', 'blend_type': 'normal', 'blend_method': 'default'} for i, (n, x, y, v, full) in enumerate(items)]})
-B1, B2 = (480, 210), (440, 192)
+    return s('scene', name, {'custom_size': False, 'id_counter': len(items), 'items': [{'name': n, 'id': i + 1, 'visible': v, 'locked': False, 'rot': 0.0, 'pos': {'x': float(x), 'y': float(y)}, 'scale': {'x': .5 if n == 'Баннеры' else 1.0, 'y': .5 if n == 'Баннеры' else 1.0}, 'align': 5, 'bounds_type': 2 if full else 0, 'bounds_align': 0, 'bounds': {'x': 1920.0 if full else 0.0, 'y': 1080.0 if full else 0.0}, 'crop_left': 0, 'crop_top': 0, 'crop_right': 0, 'crop_bottom': 0, 'scale_filter': 'disable', 'blend_type': 'normal', 'blend_method': 'default'} for i, (n, x, y, v, full) in enumerate(items)]})
 sources = [s('game_capture', 'Игра (захват)', {'capture_mode': 'any_fullscreen', 'capture_cursor': True, 'anti_cheat_hook': True}), s('monitor_capture', 'Весь экран (запасной)', {'capture_cursor': True}),
-  web('Баннер Majestic', 'banner_majestic.html', *B1), web('Баннер бота', 'banner_bot.html', *B2),
+  s('ffmpeg_source', 'Баннеры', {'is_local_file': True, 'local_file': f'{DIR}/banners.webm', 'looping': True, 'restart_on_activate': False, 'close_when_inactive': False, 'hw_decode': False}),  # banner_video.js makes it from the two pages
   s('ffmpeg_source', 'Фон', {'is_local_file': True, 'local_file': f'{DIR}/bg.mp4', 'looping': True, 'restart_on_activate': False, 'close_when_inactive': True}),
   web('Сбор', 'donate_goal.html', 440, 130), web('Донаты', 'donate_alert.html', 760, 260), web('Чат', 'chat.html', 420, 490),
   *[web(n, f, 1920, 1080) for n, f in (('Текст: старт', 'start.html'), ('Текст: перерыв', 'break.html'), ('Текст: конец', 'end.html'))]]
 full = lambda t: [('Фон', 0, 0, True, True), (t, 0, 0, True, True), ('Сбор', 1920 - 440 - 40, 910, True, False), ('Донаты', 1920 - 760 - 40, 40, True, False), ('Чат', 1920 - 420 - 60, 400, True, False)]
-scenes = {'Скоро начнём': full('Текст: старт'), 'Игра': [('Весь экран (запасной)', 0, 0, False, True), ('Игра (захват)', 0, 0, True, True), ('Баннер Majestic', (1920 - B1[0]) // 2, 8, True, False), ('Баннер бота', 1920 - B2[0] - 16, 300, True, False), ('Сбор', 1920 - 440 - 16, 500, True, False), ('Донаты', (1920 - 760) // 2, 214, True, False), ('Чат', 10, 290, True, False)], 'Перерыв': full('Текст: перерыв'), 'Конец': full('Текст: конец')}
+scenes = {'Скоро начнём': full('Текст: старт'), 'Игра': [('Весь экран (запасной)', 0, 0, False, True), ('Игра (захват)', 0, 0, True, True), ('Баннеры', 1920 - 440 - 16, 300, True, False), ('Сбор', 1920 - 440 - 16, 500, True, False), ('Донаты', (1920 - 760) // 2, 214, True, False), ('Чат', 10, 290, True, False)], 'Перерыв': full('Текст: перерыв'), 'Конец': full('Текст: конец')}
 flt = lambda id, name, st: s(id, name, st)
 json.dump({'name': 'WILDEZ', 'current_scene': 'Скоро начнём', 'current_program_scene': 'Скоро начнём', 'scene_order': [{'name': n} for n in scenes], 'sources': sources + [scene(n, i) for n, i in scenes.items()], 'groups': [], 'transitions': [], 'current_transition': 'Затухание', 'transition_duration': 300, 'preview_locked': False, 'scaling_enabled': False, 'modules': {},
   'DesktopAudioDevice1': s('wasapi_output_capture', 'Звук игры', {'device_id': 'default'}, audio=1, volume=.6),
@@ -75,6 +74,8 @@ if errorlevel 1 goto fail
 if not exist "%DST%\chat_settings.js" copy /y "%SRC%\chat_settings.js" "%DST%\chat_settings.js" >nul
 if errorlevel 1 goto fail
 copy /y "%SRC%\bg.mp4" "%DST%\bg.mp4" >nul
+if errorlevel 1 goto fail
+copy /y "%SRC%\banners.webm" "%DST%\banners.webm" >nul
 if errorlevel 1 goto fail
 if not exist "%CFG%\scenes" mkdir "%CFG%\scenes"
 if not exist "%CFG%\profiles\WILDEZ" mkdir "%CFG%\profiles\WILDEZ"
