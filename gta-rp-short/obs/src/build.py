@@ -3,14 +3,14 @@ The folder is where the files live on the streaming PC (the paths in the scene c
 import base64, json, os, re, sys
 H = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(H, '../..'); O = os.path.join(R, 'obs/wildez-obs'); DIR = sys.argv[1] if len(sys.argv) > 1 else 'C:/wildez-obs'; os.makedirs(O, exist_ok=True)
 b64 = lambda f: 'data:font/woff2;base64,' + base64.b64encode(open(f'{R}/banner/fonts/{f}', 'rb').read()).decode()
-# ---- banners: one 11 s run every 5 minutes, the two never meet; both also play once after OBS starts so they can be placed
+# ---- banners: always on screen, the 11 s run repeats without a pause under a slow pink glow; the second one runs half a cycle apart
 src = open(f'{R}/banner/banner.html', encoding='utf-8').read()
 fonts = {f: b64(f) for f in os.listdir(f'{R}/banner/fonts') if f.endswith('woff2')}
 src = re.sub(r"src:url\(fonts/montserrat-\$\{s\}-\$\{w\}-\$\{y\}\.woff2\)", "src:url(${FONT[`montserrat-${s}-${w}-${y}.woff2`]})", src); assert 'FONT[' in src
-for v, shift, first in (('majestic', 0, 1), ('bot', 150, 15)):
+for v, shift in (('majestic', 0), ('bot', 5.6)):
     boot = f"""<script>const FONT={json.dumps(fonts)};
-window.OBS={{v:'{v}',every:300,shift:{shift},first:{first},run(){{const c=document.getElementById('c'),s=innerWidth/800;c.style.cssText=`position:absolute;width:${{1080*s}}px;height:${{1920*s}}px;left:${{-140*s}}px;top:${{-90*s}}px;filter:drop-shadow(0 1px 4px rgba(0,0,0,.75));visibility:hidden`;const t0=Date.now()/1000+this.first;let was=false;
-(function tick(){{const n=Date.now()/1000;let t=n-t0;if(t>DUR){{const q=(n-OBS.shift)%OBS.every;t=q<DUR&&n-t0>40?q:-1}}const on=t>=0&&t<DUR;if(on)renderAt(t);if(on!==was){{c.style.visibility=on?'visible':'hidden';was=on}}on?requestAnimationFrame(tick):setTimeout(tick,100)}})()}}}};</script>"""
+window.OBS={{v:'{v}',shift:{shift},run(){{const c=document.getElementById('c'),s=innerWidth/800;c.style.cssText=`position:absolute;width:${{1080*s}}px;height:${{1920*s}}px;left:${{-140*s}}px;top:${{-90*s}}px;`;const t0=performance.now()/1000-this.shift;
+(function tick(){{const n=performance.now()/1000-t0,g=.5-.5*Math.cos(n*Math.PI/1.1);renderAt(n%(DUR-.25)+.12);c.style.filter=`drop-shadow(0 1px 3px rgba(0,0,0,.75)) drop-shadow(0 0 ${{(5+9*g)*s}}px rgba(255,31,102,${{.55+.4*g}}))`;requestAnimationFrame(tick)}})()}}}};</script>"""
     h = src.replace('style="margin:0;background:#9aa3b5"', 'style="margin:0;background:transparent;overflow:hidden"').replace('<script>\n// Animated', boot + '\n<script>\n// Animated', 1); assert 'window.OBS={' in h
     open(f'{O}/banner_{v}.html', 'w', encoding='utf-8').write(h)
 # ---- full-screen scenes: text over the night drive
@@ -25,7 +25,7 @@ div{{margin-top:84px;font:500 34px M}}b{{display:inline-block;background:#ff1f66
 # ---- scene collection
 CSS = 'body { background-color: rgba(0, 0, 0, 0); margin: 0px auto; overflow: hidden; }'
 def s(id, name, settings, **k): return {'id': id, 'versioned_id': id, 'name': name, 'settings': settings, 'mixers': 255 if k.get('audio') else 0, 'sync': 0, 'flags': 0, 'volume': k.get('volume', 1.0), 'balance': .5, 'enabled': True, 'muted': k.get('muted', False), 'monitoring_type': 0, 'hotkeys': {}, 'filters': k.get('filters', [])}
-web = lambda name, f, w, h: s('browser_source', name, {'is_local_file': True, 'local_file': f'{DIR}/{f}', 'width': w, 'height': h, 'fps_custom': True, 'fps': 60, 'shutdown': False, 'restart_when_active': False, 'css': CSS})
+web = lambda name, f, w, h: s('browser_source', name, {'is_local_file': True, 'local_file': f'{DIR}/{f}', 'width': w, 'height': h, 'fps_custom': True, 'fps': 30 if f.startswith('banner') else 60, 'shutdown': False, 'restart_when_active': False, 'css': CSS})
 def scene(name, items):
     return s('scene', name, {'custom_size': False, 'id_counter': len(items), 'items': [{'name': n, 'id': i + 1, 'visible': v, 'locked': False, 'rot': 0.0, 'pos': {'x': float(x), 'y': float(y)}, 'scale': {'x': 1.0, 'y': 1.0}, 'align': 5, 'bounds_type': 2 if full else 0, 'bounds_align': 0, 'bounds': {'x': 1920.0 if full else 0.0, 'y': 1080.0 if full else 0.0}, 'crop_left': 0, 'crop_top': 0, 'crop_right': 0, 'crop_bottom': 0, 'scale_filter': 'disable', 'blend_type': 'normal', 'blend_method': 'default'} for i, (n, x, y, v, full) in enumerate(items)]})
 B1, B2 = (480, 210), (440, 192)
