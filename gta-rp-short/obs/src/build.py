@@ -3,14 +3,14 @@ The folder is where the files live on the streaming PC (the paths in the scene c
 import base64, json, os, re, sys
 H = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(H, '../..'); O = os.path.join(R, 'obs/wildez-obs'); DIR = sys.argv[1] if len(sys.argv) > 1 else 'C:/wildez-obs'; os.makedirs(O, exist_ok=True)
 b64 = lambda f: 'data:font/woff2;base64,' + base64.b64encode(open(f'{R}/banner/fonts/{f}', 'rb').read()).decode()
-# ---- banners: always on screen, the 11 s run repeats without a pause under a slow pink glow; the second one runs half a cycle apart
+# ---- banners take turns: one runs 11 s, 10 s of nothing, the other runs, 10 s of nothing. Both pages follow the PC clock, so they never overlap
 src = open(f'{R}/banner/banner.html', encoding='utf-8').read()
 fonts = {f: b64(f) for f in os.listdir(f'{R}/banner/fonts') if f.endswith('woff2')}
 src = re.sub(r"src:url\(fonts/montserrat-\$\{s\}-\$\{w\}-\$\{y\}\.woff2\)", "src:url(${FONT[`montserrat-${s}-${w}-${y}.woff2`]})", src); assert 'FONT[' in src
-for v, shift in (('majestic', 0), ('bot', 5.6)):
+for v, shift in (('majestic', 0), ('bot', 1)):
     boot = f"""<script>const FONT={json.dumps(fonts)};
-window.OBS={{v:'{v}',shift:{shift},run(){{const c=document.getElementById('c'),s=innerWidth/800;c.style.cssText=`position:absolute;width:${{1080*s}}px;height:${{1920*s}}px;left:${{-140*s}}px;top:${{-90*s}}px;`;const t0=performance.now()/1000-this.shift;
-(function tick(){{const n=performance.now()/1000-t0,g=.5-.5*Math.cos(n*Math.PI/1.1);renderAt(n%(DUR-.25)+.12);c.style.filter=`drop-shadow(0 1px 3px rgba(0,0,0,.75)) drop-shadow(0 0 ${{(5+9*g)*s}}px rgba(255,31,102,${{.55+.4*g}}))`;requestAnimationFrame(tick)}})()}}}};</script>"""
+window.OBS={{v:'{v}',shift:{shift},run(){{const c=document.getElementById('c'),s=innerWidth/800;c.style.cssText=`position:absolute;width:${{1080*s}}px;height:${{1920*s}}px;left:${{-140*s}}px;top:${{-90*s}}px;`;const GAP=10,ONE=DUR+GAP,ALL=ONE*2;
+(function tick(){{const n=(Date.now()/1000+ALL-this.shift*ONE)%ALL,g=.5-.5*Math.cos(n*Math.PI/1.1),on=n<DUR;c.style.visibility=on?'visible':'hidden';if(on)renderAt(n);c.style.filter=`drop-shadow(0 1px 3px rgba(0,0,0,.75)) drop-shadow(0 0 ${{(5+9*g)*s}}px rgba(255,31,102,${{.55+.4*g}}))`;requestAnimationFrame(()=>tick.call(this))}}).call(this)}}}};</script>"""
     h = src.replace('style="margin:0;background:#9aa3b5"', 'style="margin:0;background:transparent;overflow:hidden"').replace('<script>\n// Animated', boot + '\n<script>\n// Animated', 1); assert 'window.OBS={' in h
     open(f'{O}/banner_{v}.html', 'w', encoding='utf-8').write(h)
 # ---- full-screen scenes: text over the night drive
