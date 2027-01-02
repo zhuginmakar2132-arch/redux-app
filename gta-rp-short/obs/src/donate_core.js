@@ -11,4 +11,7 @@
   // the token may be pasted alone or inside the whole widget link
   const t = String(cfg.token).trim(), token = (t.match(/[?&]token=([^&\s]+)/) || [0, t])[1];
   window.CONNECTED = 0; if (token) for (let i = 1; i <= 12; i++) { const s = io(`${window.DA_TEST || `wss://socket${i}.donationalerts.com:443`}`, { transports: ['websocket'], reconnectionDelay: 2000, reconnectionDelayMax: 40000, forceNew: true }); s.on('connect', () => { window.CONNECTED++; s.emit('add-user', { token, type: 'minor' }); }); s.on('disconnect', () => window.CONNECTED--); s.on('donation', feed); }
+  // local test: test_donate.py writes donate_test.js, this page looks at it every 2 seconds; whatever was there at the start is ignored
+  let known; window.testDonation = o => { const fresh = known !== undefined && o.id !== known; known = o.id; if (fresh) feed({ ...o, alert_type: '1', _is_test_alert: true, message: !token ? 'Токен DonationAlerts не вписан' : CONNECTED ? 'Связь с DonationAlerts есть' : 'Нет связи с DonationAlerts' }); };
+  setInterval(() => { const e = document.createElement('script'); e.onload = e.onerror = () => { if (known === undefined) known = ''; e.remove(); }; e.src = 'donate_test.js?' + Date.now(); document.head.append(e); }, 2000);
 })();
