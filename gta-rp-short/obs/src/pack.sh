@@ -4,6 +4,6 @@ set -e; cd "$(dirname "$0")/../.."; mkdir -p obs/wildez-obs; [ -s obs/wildez-obs
 python3 - <<'P'
 import zipfile,os
 z=zipfile.ZipFile('obs/WILDEZ_OBS.zip','w',zipfile.ZIP_DEFLATED); z.write('obs/INSTALL.bat','INSTALL.bat')
-z.write('obs/src/update_obs.py','update_obs.py'); z.write('obs/src/test_donate.py','test_donate.py')
+z.write('obs/src/add_chat.py','add_chat.py'); z.write('obs/src/update_obs.py','update_obs.py'); z.write('obs/src/test_donate.py','test_donate.py')
 for f in sorted(os.listdir('obs/wildez-obs')): z.write('obs/wildez-obs/'+f,'wildez-obs/'+f)
 P

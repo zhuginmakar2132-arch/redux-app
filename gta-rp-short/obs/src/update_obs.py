@@ -29,7 +29,7 @@ def main():
             time.sleep(.5)
         else: return 'OBS did not close, nothing changed'
     for f in os.listdir(SRC):
-        if f.endswith(('.html', '.js')) and not (f == 'donate_settings.js' and os.path.exists(os.path.join(dst, f))): shutil.copyfile(os.path.join(SRC, f), os.path.join(dst, f))
+        if f.endswith(('.html', '.js')) and not (f in ('donate_settings.js', 'chat_settings.js') and os.path.exists(os.path.join(dst, f))): shutil.copyfile(os.path.join(SRC, f), os.path.join(dst, f))
     old = json.load(open(col, encoding='utf-8-sig')); shutil.copyfile(col, col + '.before-donate')
     added = patch(old, json.load(open(os.path.join(SRC, 'scenes.json'), encoding='utf-8')))
     with open(col + '.new', 'w', encoding='utf-8') as f: json.dump(old, f, ensure_ascii=False)

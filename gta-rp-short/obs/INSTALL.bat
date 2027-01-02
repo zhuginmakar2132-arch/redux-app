@@ -24,6 +24,8 @@ copy /y "%SRC%\socket.io.js" "%DST%\socket.io.js" >nul
 if errorlevel 1 goto fail
 if not exist "%DST%\donate_settings.js" copy /y "%SRC%\donate_settings.js" "%DST%\donate_settings.js" >nul
 if errorlevel 1 goto fail
+if not exist "%DST%\chat_settings.js" copy /y "%SRC%\chat_settings.js" "%DST%\chat_settings.js" >nul
+if errorlevel 1 goto fail
 copy /y "%SRC%\bg.mp4" "%DST%\bg.mp4" >nul
 if errorlevel 1 goto fail
 if not exist "%CFG%\scenes" mkdir "%CFG%\scenes"
