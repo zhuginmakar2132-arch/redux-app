@@ -1,0 +1,16 @@
+<!DOCTYPE html><meta charset="utf-8"><style>/*FONTS*/
+body{margin:0;width:440px;height:130px;overflow:hidden;font-family:M;color:#fff}#g{position:absolute;left:14px;right:14px;top:3px}
+.r{display:flex;justify-content:space-between;align-items:baseline;gap:12px;white-space:nowrap;text-shadow:0 1px 4px #000d}#t{font:800 21px M;overflow:hidden;text-overflow:ellipsis;padding-bottom:3px}#p{font:italic 800 23px M}
+#b{position:relative;height:30px;margin:5px 4px 7px;border-radius:7px;background:#0d0b20cc;border:2px solid #ffffffd9;transform:skewX(-10deg);overflow:hidden;animation:g 2.4s infinite}#f{position:absolute;inset:0 auto 0 0;width:0;background:#ff1f66;transition:width 1.6s cubic-bezier(.2,.9,.3,1)}#f:after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,#fff8 50%,transparent 65%) 200% 0/220% 100%;animation:h 3.4s infinite linear}
+@keyframes g{0%,100%{box-shadow:0 0 7px #ff1f6688}50%{box-shadow:0 0 15px #ff1f66}}@keyframes h{0%{background-position:200% 0}60%,100%{background-position:-60% 0}}
+#v{font:500 18px M;font-variant-numeric:tabular-nums}#v b{font-weight:800}#l{font:500 17px M;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px #000d}.hit #g{animation:z .6s}@keyframes z{30%{transform:scale(1.035)}}
+#plus{position:absolute;right:20px;top:42px;font:italic 800 22px M;opacity:0;text-shadow:0 1px 5px #000}.hit #plus{animation:u 2.6s}@keyframes u{15%{opacity:1}75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-16px)}}
+</style><div id="g"><div class="r"><span id="t"></span><span id="p"></span></div><div id="b"><div id="f"></div></div><div class="r"><span id="v"></span></div><div id="l"></div><div id="plus"></div></div>
+<script src="donate_settings.js"></script><script src="socket.io.js"></script><script src="donate_core.js"></script><script>
+// The sum lives in OBS; changing the title, the goal or the starting sum in the settings begins a new count.
+const $ = i => document.getElementById(i), C = DONATE, KEY = 'goal|' + [C.goalTitle, C.goal, C.start].join('|'); let got = Number(localStorage.getItem(KEY)) || 0, shown = 0;
+function draw() { const now = (Number(C.start) || 0) + got, k = C.goal > 0 ? now / C.goal : 0, from = shown, t0 = performance.now(); $('t').textContent = k >= 1 ? 'СБОР ЗАКРЫТ, СПАСИБО!' : C.goalTitle; $('p').textContent = Math.floor(k * 100) + '%'; $('f').style.width = Math.min(100, k * 100) + '%'; $('l').textContent = C.link;
+  (function c() { const e = Math.min(1, (performance.now() - t0) / 1400); shown = from + (now - from) * (1 - (1 - e) ** 3); $('v').innerHTML = ''; const b = document.createElement('b'); b.textContent = money(shown); $('v').append(b, ' из ' + money(C.goal)); e < 1 && requestAnimationFrame(c); })(); }
+onDonation(d => { if (d.test || d.currency !== 'RUB') return; got += d.amount; localStorage.setItem(KEY, got); $('plus').textContent = '+' + money(d.amount); document.body.className = ''; void document.body.offsetWidth; document.body.className = 'hit'; draw(); });
+draw();
+</script>

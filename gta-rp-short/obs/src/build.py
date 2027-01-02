@@ -22,6 +22,9 @@ main{{position:absolute;left:110px;top:0;height:1080px;display:flex;flex-directi
 h1{{font:italic 800 148px/.98 M;margin:0;letter-spacing:-.02em}}p{{font:500 44px M;margin:34px 0 0}}i.d{{display:inline-block;width:.3em;animation:d 1.5s infinite}}i.d:nth-of-type(2){{animation-delay:.25s}}i.d:nth-of-type(3){{animation-delay:.5s}}@keyframes d{{0%,60%,100%{{opacity:.15}}30%{{opacity:1}}}}
 div{{margin-top:84px;font:500 34px M}}b{{display:inline-block;background:#ff1f66;border-radius:14px;padding:12px 30px;font:800 74px M;margin:14px 0 16px;animation:p 3.2s infinite}}@keyframes p{{0%,70%,100%{{box-shadow:0 0 0 0 rgba(255,31,102,.7)}}90%{{box-shadow:0 0 0 22px rgba(255,31,102,0)}}}}</style>
 <main><h1>{big}</h1><p>{small}{'' if n == 'end' else '<i class="d">.</i><i class="d">.</i><i class="d">.</i>'}</p><div>Промокод<br><b>WILDEZ</b><br>−20% на одну покупку в @madjreduxbot</div></main>""")
+# ---- donations: alert and goal
+for n in ('donate_alert.html', 'donate_goal.html'): open(f'{O}/{n}', 'w', encoding='utf-8').write(open(f'{H}/{n}', encoding='utf-8').read().replace('/*FONTS*/', css))
+for n in ('donate_core.js', 'donate_settings.js', 'socket.io.js'): open(f'{O}/{n}', 'w', encoding='utf-8').write(open(f'{H}/{n}', encoding='utf-8').read())
 # ---- scene collection
 CSS = 'body { background-color: rgba(0, 0, 0, 0); margin: 0px auto; overflow: hidden; }'
 def s(id, name, settings, **k): return {'id': id, 'versioned_id': id, 'name': name, 'settings': settings, 'mixers': 255 if k.get('audio') else 0, 'sync': 0, 'flags': 0, 'volume': k.get('volume', 1.0), 'balance': .5, 'enabled': True, 'muted': k.get('muted', False), 'monitoring_type': 0, 'hotkeys': {}, 'filters': k.get('filters', [])}
@@ -32,9 +35,10 @@ B1, B2 = (480, 210), (440, 192)
 sources = [s('game_capture', 'Игра (захват)', {'capture_mode': 'any_fullscreen', 'capture_cursor': True, 'anti_cheat_hook': True}), s('monitor_capture', 'Весь экран (запасной)', {'capture_cursor': True}),
   web('Баннер Majestic', 'banner_majestic.html', *B1), web('Баннер бота', 'banner_bot.html', *B2),
   s('ffmpeg_source', 'Фон', {'is_local_file': True, 'local_file': f'{DIR}/bg.mp4', 'looping': True, 'restart_on_activate': False, 'close_when_inactive': True}),
+  web('Сбор', 'donate_goal.html', 440, 130), web('Донаты', 'donate_alert.html', 760, 260),
   *[web(n, f, 1920, 1080) for n, f in (('Текст: старт', 'start.html'), ('Текст: перерыв', 'break.html'), ('Текст: конец', 'end.html'))]]
-full = lambda t: [('Фон', 0, 0, True, True), (t, 0, 0, True, True)]
-scenes = {'Скоро начнём': full('Текст: старт'), 'Игра': [('Весь экран (запасной)', 0, 0, False, True), ('Игра (захват)', 0, 0, True, True), ('Баннер Majestic', (1920 - B1[0]) // 2, 8, True, False), ('Баннер бота', 1920 - B2[0] - 16, 300, True, False)], 'Перерыв': full('Текст: перерыв'), 'Конец': full('Текст: конец')}
+full = lambda t: [('Фон', 0, 0, True, True), (t, 0, 0, True, True), ('Сбор', 1920 - 440 - 40, 910, True, False), ('Донаты', 1920 - 760 - 40, 40, True, False)]
+scenes = {'Скоро начнём': full('Текст: старт'), 'Игра': [('Весь экран (запасной)', 0, 0, False, True), ('Игра (захват)', 0, 0, True, True), ('Баннер Majestic', (1920 - B1[0]) // 2, 8, True, False), ('Баннер бота', 1920 - B2[0] - 16, 300, True, False), ('Сбор', 1920 - 440 - 16, 500, True, False), ('Донаты', (1920 - 760) // 2, 214, True, False)], 'Перерыв': full('Текст: перерыв'), 'Конец': full('Текст: конец')}
 flt = lambda id, name, st: s(id, name, st)
 json.dump({'name': 'WILDEZ', 'current_scene': 'Скоро начнём', 'current_program_scene': 'Скоро начнём', 'scene_order': [{'name': n} for n in scenes], 'sources': sources + [scene(n, i) for n, i in scenes.items()], 'groups': [], 'transitions': [], 'current_transition': 'Затухание', 'transition_duration': 300, 'preview_locked': False, 'scaling_enabled': False, 'modules': {},
   'DesktopAudioDevice1': s('wasapi_output_capture', 'Звук игры', {'device_id': 'default'}, audio=1, volume=.6),
@@ -61,6 +65,12 @@ if not errorlevel 1 (
 )
 if not exist "%DST%" mkdir "%DST%"
 copy /y "%SRC%\*.html" "%DST%\" >nul
+if errorlevel 1 goto fail
+copy /y "%SRC%\donate_core.js" "%DST%\donate_core.js" >nul
+if errorlevel 1 goto fail
+copy /y "%SRC%\socket.io.js" "%DST%\socket.io.js" >nul
+if errorlevel 1 goto fail
+if not exist "%DST%\donate_settings.js" copy /y "%SRC%\donate_settings.js" "%DST%\donate_settings.js" >nul
 if errorlevel 1 goto fail
 copy /y "%SRC%\bg.mp4" "%DST%\bg.mp4" >nul
 if errorlevel 1 goto fail
