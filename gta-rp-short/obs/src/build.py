@@ -28,7 +28,7 @@ for n in ('donate_core.js', 'donate_settings.js', 'chat_settings.js', 'socket.io
 # ---- scene collection
 CSS = 'body { background-color: rgba(0, 0, 0, 0); margin: 0px auto; overflow: hidden; }'
 def s(id, name, settings, **k): return {'id': id, 'versioned_id': id, 'name': name, 'settings': settings, 'mixers': 255 if k.get('audio') else 0, 'sync': 0, 'flags': 0, 'volume': k.get('volume', 1.0), 'balance': .5, 'enabled': True, 'muted': k.get('muted', False), 'monitoring_type': 0, 'hotkeys': {}, 'filters': k.get('filters', [])}
-web = lambda name, f, w, h: s('browser_source', name, {'is_local_file': True, 'local_file': f'{DIR}/{f}', 'width': w, 'height': h, 'fps_custom': True, 'fps': 30 if f.startswith('banner') else 60, 'shutdown': False, 'restart_when_active': False, 'css': CSS})
+web = lambda name, f, w, h: s('browser_source', name, {'is_local_file': True, 'local_file': f'{DIR}/{f}', 'width': w, 'height': h, 'fps_custom': True, 'fps': 60, 'shutdown': False, 'restart_when_active': False, 'css': CSS})
 def scene(name, items):
     return s('scene', name, {'custom_size': False, 'id_counter': len(items), 'items': [{'name': n, 'id': i + 1, 'visible': v, 'locked': False, 'rot': 0.0, 'pos': {'x': float(x), 'y': float(y)}, 'scale': {'x': 1.0, 'y': 1.0}, 'align': 5, 'bounds_type': 2 if full else 0, 'bounds_align': 0, 'bounds': {'x': 1920.0 if full else 0.0, 'y': 1080.0 if full else 0.0}, 'crop_left': 0, 'crop_top': 0, 'crop_right': 0, 'crop_bottom': 0, 'scale_filter': 'disable', 'blend_type': 'normal', 'blend_method': 'default'} for i, (n, x, y, v, full) in enumerate(items)]})
 B1, B2 = (480, 210), (440, 192)
