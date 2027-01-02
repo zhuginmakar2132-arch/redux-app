@@ -9,7 +9,7 @@ fonts = {f: b64(f) for f in os.listdir(f'{R}/banner/fonts') if f.endswith('woff2
 src = re.sub(r"src:url\(fonts/montserrat-\$\{s\}-\$\{w\}-\$\{y\}\.woff2\)", "src:url(${FONT[`montserrat-${s}-${w}-${y}.woff2`]})", src); assert 'FONT[' in src
 for v, shift, first in (('majestic', 0, 1), ('bot', 150, 15)):
     boot = f"""<script>const FONT={json.dumps(fonts)};
-window.OBS={{v:'{v}',every:300,shift:{shift},first:{first},run(){{const c=document.getElementById('c'),s=innerWidth/800;c.style.cssText=`position:absolute;width:${{1080*s}}px;height:${{1920*s}}px;left:${{-140*s}}px;top:${{-90*s}}px;visibility:hidden`;const t0=Date.now()/1000+this.first;let was=false;
+window.OBS={{v:'{v}',every:300,shift:{shift},first:{first},run(){{const c=document.getElementById('c'),s=innerWidth/800;c.style.cssText=`position:absolute;width:${{1080*s}}px;height:${{1920*s}}px;left:${{-140*s}}px;top:${{-90*s}}px;filter:drop-shadow(0 1px 4px rgba(0,0,0,.75));visibility:hidden`;const t0=Date.now()/1000+this.first;let was=false;
 (function tick(){{const n=Date.now()/1000;let t=n-t0;if(t>DUR){{const q=(n-OBS.shift)%OBS.every;t=q<DUR&&n-t0>40?q:-1}}const on=t>=0&&t<DUR;if(on)renderAt(t);if(on!==was){{c.style.visibility=on?'visible':'hidden';was=on}}on?requestAnimationFrame(tick):setTimeout(tick,100)}})()}}}};</script>"""
     h = src.replace('style="margin:0;background:#9aa3b5"', 'style="margin:0;background:transparent;overflow:hidden"').replace('<script>\n// Animated', boot + '\n<script>\n// Animated', 1); assert 'window.OBS={' in h
     open(f'{O}/banner_{v}.html', 'w', encoding='utf-8').write(h)
