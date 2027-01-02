@@ -1,9 +1,0 @@
-<!DOCTYPE html><meta charset="utf-8"><!-- Twitch pictures from the streamer's own GTA screenshots: art.html?NAME, source shots are N.png next to this file (not in the repo) -->
-<style>@font-face{font-family:C;src:url(caveat-cyrillic-700-normal.woff2);unicode-range:U+0400-045F}@font-face{font-family:C;src:url(caveat-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2212}
-body{margin:0;overflow:hidden;background:#000}#b{position:relative;overflow:hidden}img{position:absolute}p{position:absolute;margin:0;font:700 60px/.92 C;color:#fff;white-space:nowrap;paint-order:stroke;-webkit-text-stroke:7px #14121c}</style><div id="b"></div><script>
-// name: [width, height, shot, x, y, w in 960x540 units, filter, [[text, left, top, size, turn]]]
-const A = { shapka: [1200, 480, 9, 130, 168, 655, 'contrast(1.08) saturate(1.1)', [['Majestic RP', 60, 190, 104, -3], ['код WILDEZ  −20% на редуксы', 66, 292, 46, -3]]],
- zastavka: [1920, 1080, 20, 338, 68, 622, 'brightness(.8)', [['сейчас не стримлю', 110, 90, 170, -3], ['отдыхаю тут', 900, 700, 92, 5]]], avatar: [600, 600, 12, 383, 98, 192, 'brightness(1.55) contrast(1.05)', []],
- donat: [640, 240, 1, 350, 243, 300, 'brightness(1.1)', [['донат', 26, 128, 104, -4]]], pc: [640, 240, 3, 290, 192, 380, '', [['пк', 30, 124, 110, -4]]], redux: [640, 240, 17, 290, 180, 400, '', [['редуксы', 26, 128, 104, -4]]], tiktok: [640, 240, 4, 365, 233, 370, 'contrast(1.1)', [['тикток', 26, 128, 104, -4]]] };
-const [W, H, n, x, y, w, f, T] = A[location.search.slice(1)], k = W / w, b = document.getElementById('b'); b.style.cssText = `width:${W}px;height:${H}px`; b.innerHTML = `<img src="${n}.png" style="width:${960 * k}px;left:${-x * k}px;top:${-y * k}px;filter:${f || 'none'}">` + T.map(([t, l, o, s, r]) => `<p style="left:${l}px;top:${o}px;font-size:${s}px;transform:rotate(${r}deg);-webkit-text-stroke-width:${s / 11}px">${t}</p>`).join('');
-</script>
